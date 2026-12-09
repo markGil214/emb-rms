@@ -1,0 +1,15 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Block direct web access to sensitive files and internal directories
+    RewriteRule ^(?:app|scratch|tests|vendor|writable)(?:$|/) - [F,L,NC]
+    RewriteRule ^(?:\.env.*|env|\.git.*|composer\.(?:json|lock)|package(?:-lock)?\.json|phpunit\.xml.*|spark|builds|.*\.txt|check_table.*\.php)$ - [F,L,NC]
+
+    # Forward all requests to the public/ directory
+    RewriteCond %{REQUEST_URI} !/public/
+    RewriteRule ^(.*)$ public/$1 [L,QSA]
+</IfModule>
