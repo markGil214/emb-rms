@@ -25,17 +25,25 @@ $action = $action ?? '#';
 $confirm = $confirm ?? null;
 $bulkAction = $bulkAction ?? null;
 
+if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {
+    $url = base_url(ltrim($url, '/'));
+}
+
+if (str_starts_with($action, '/') && !str_starts_with($action, '//')) {
+    $action = base_url(ltrim($action, '/'));
+}
+
 $baseClass = "disposal-action disposal-action--{$style} {$class}";
 $confirmAttr = !empty($confirm) ? 'data-confirm-message="' . esc($confirm, 'attr') . '"' : '';
 $bulkActionAttr = !empty($bulkAction) ? 'data-bulk-action="' . esc($bulkAction, 'attr') . '"' : '';
 ?>
 
 <?php if ($type === 'link'): ?>
-    <a href="<?= $url ?? '#' ?>" class="<?= $baseClass ?>" <?= $confirmAttr ?> title="<?= esc($title, 'attr') ?>">
+    <a href="<?= esc($url, 'attr') ?>" class="<?= $baseClass ?>" <?= $confirmAttr ?> title="<?= esc($title, 'attr') ?>">
         <?= esc($label) ?>
     </a>
 <?php else: ?>
-    <form action="<?= $action ?? '#' ?>" method="POST" style="display:inline;" <?= $confirmAttr ?> <?= $bulkActionAttr ?>>
+    <form action="<?= esc($action, 'attr') ?>" method="POST" style="display:inline;" <?= $confirmAttr ?> <?= $bulkActionAttr ?>>
         <?= csrf_field() ?>
         <button type="submit" class="<?= $baseClass ?>" title="<?= esc($title, 'attr') ?>">
             <?= esc($label) ?>

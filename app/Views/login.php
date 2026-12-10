@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EMB Records System - Login</title>
-    <link rel="stylesheet" href="assets/css/tailwind.css">
-    <link rel="stylesheet" href="/css/loading-animation.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/tailwind.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('css/loading-animation.css') ?>">
 
     <style>
         html,
@@ -24,14 +24,14 @@
             class="relative text-white p-10 flex flex-col justify-center items-center text-center flex-1 overflow-hidden">
             <!-- Background Image with Dark Overlay -->
             <div class="absolute inset-0">
-                <img src="/images/baguio.jpg" alt="Background" 
+                <img src="<?= base_url('images/baguio.jpg') ?>" alt="Background"
                      class="w-full h-full object-cover">
                 <div class="absolute inset-0 bg-black bg-opacity-40"></div>
             </div>
             
             <!-- Content -->
             <div class="relative z-10 flex flex-col items-center justify-center">
-                <img src="/images/EMB-Logo.png" alt="EMB Records Logo"
+                <img src="<?= base_url('images/EMB-Logo.png') ?>" alt="EMB Records Logo"
                     class="w-40 h-auto max-h-40 object-contain rounded-xl mb-5">
                 <h1 class="text-5xl font-bold mb-5 flex items-center gap-4 text-center">
                     EMB Records Management
@@ -106,7 +106,7 @@
     </div>
 
     <!-- Loading Animation Script -->
-    <script src="/js/loading-animation.js"></script>
+    <script src="<?= base_url('js/loading-animation.js') ?>"></script>
     
     <script>
         // Add input animations

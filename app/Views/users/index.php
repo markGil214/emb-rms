@@ -553,7 +553,7 @@
 
 <script>
 function openUpdateModal(userId, firstName, lastName, email, status) {
-    document.getElementById('updateUserForm').action = '/users/' + userId + '/update-info';
+    document.getElementById('updateUserForm').action = <?= json_encode(rtrim(base_url('users'), '/') . '/') ?> + userId + '/update-info';
     document.getElementById('modal_first_name').value = firstName;
     document.getElementById('modal_last_name').value = lastName;
     document.getElementById('modal_email').value = email;

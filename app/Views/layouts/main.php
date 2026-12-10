@@ -797,7 +797,7 @@ $headerNotificationsJson = json_encode($headerNotifications, JSON_HEX_TAG | JSON
             <!-- Header Item -->
             <li class="bg-green-700 text-white mb-4">
                 <div class="flex items-center relative" :class="sidebarOpen ? 'ml-3' : 'justify-center'">
-                    <img x-show="sidebarOpen" x-transition src="/images/EMB-Logo.png" alt="EMB Records Logo" class="w-10 h-10" :class="sidebarOpen ? 'ml-2' : ''">
+                    <img x-show="sidebarOpen" x-transition src="<?= base_url('images/EMB-Logo.png') ?>" alt="EMB Records Logo" class="w-10 h-10" :class="sidebarOpen ? 'ml-2' : ''">
                     <h2 x-show="sidebarOpen" x-transition class="text-xl font-bold ml-2">RMS</h2>
                     <button type="button"
                             @click="toggleSidebar()"

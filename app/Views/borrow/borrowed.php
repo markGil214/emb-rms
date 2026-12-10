@@ -55,8 +55,8 @@
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                         <div class="flex space-x-2">
-                                            <a href="/borrows/<?= $borrow['transaction_id'] ?>" class="text-blue-600 hover:text-blue-900">View</a>
-                                            <form method="POST" action="/borrows/<?= $borrow['transaction_id'] ?>/return" class="inline">
+                                            <a href="<?= base_url('borrows/' . $borrow['transaction_id']) ?>" class="text-blue-600 hover:text-blue-900">View</a>
+                                            <form method="POST" action="<?= base_url('borrows/' . $borrow['transaction_id'] . '/return') ?>" class="inline">
                                                 <?= csrf_field() ?>
                                                 <button type="submit" class="text-green-600 hover:text-green-900">Return</button>
                                             </form>
@@ -70,7 +70,7 @@
             </div>
 
             <div class="mt-6">
-                <a href="/borrows" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                <a href="<?= base_url('borrows') ?>" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
                     ← Back to All Requests
                 </a>
             </div>
