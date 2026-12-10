@@ -78,6 +78,6 @@
     </div>
 
     <!-- Loading Animation Script -->
-    <script src="/js/loading-animation.js"></script>
+    <script src="<?= base_url('js/loading-animation.js') ?>"></script>
 </body>
 </html>

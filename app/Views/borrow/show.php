@@ -6,7 +6,7 @@
         <div class="px-6 py-4 border-b border-gray-200">
             <div class="flex justify-between items-center">
                
-                <a href="/borrows" 
+                <a href="<?= base_url('borrows') ?>"
                    class="inline-flex items-center py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
                     ← Back to List
                 </a>
@@ -104,14 +104,14 @@
             <!-- Action Buttons -->
             <div class="flex flex-wrap gap-4">
                 <?php if ($borrow['status'] === 'Pending' && can('approve_borrow_requests')): ?>
-                    <form method="POST" action="/borrows/<?= $borrow['transaction_id'] ?>/approve" class="inline">
+                    <form method="POST" action="<?= base_url('borrows/' . $borrow['transaction_id'] . '/approve') ?>" class="inline">
                         <?= csrf_field() ?>
                         <button type="submit" 
                                 class="inline-flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
                             Approve Request
                         </button>
                     </form>
-                    <form method="POST" action="/borrows/<?= $borrow['transaction_id'] ?>/decline" class="inline" data-confirm-message="Decline this borrow request?">
+                    <form method="POST" action="<?= base_url('borrows/' . $borrow['transaction_id'] . '/decline') ?>" class="inline" data-confirm-message="Decline this borrow request?">
                         <?= csrf_field() ?>
                         <button type="submit" 
                                 class="inline-flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
@@ -119,7 +119,7 @@
                         </button>
                     </form>
                 <?php elseif (($borrow['status'] === 'Borrowed' || $borrow['status'] === 'Overdue') && can('approve_borrow_requests')): ?>
-                    <form method="POST" action="/borrows/<?= $borrow['transaction_id'] ?>/return" class="inline">
+                    <form method="POST" action="<?= base_url('borrows/' . $borrow['transaction_id'] . '/return') ?>" class="inline">
                         <?= csrf_field() ?>
                         <button type="submit" 
                                 class="inline-flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">

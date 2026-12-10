@@ -1,4 +1,6 @@
 // Loading Animation Function
+const loadingLogoUrl = new URL('../images/EMB-Logo.png', document.currentScript.src).href;
+
 function showLoading(text = 'Logging in...') {
     let loadingOverlay = document.getElementById('loadingOverlay');
     
@@ -9,7 +11,7 @@ function showLoading(text = 'Logging in...') {
         loadingOverlay.className = 'loading-overlay';
         loadingOverlay.innerHTML = `
             <div class="loading-logo">
-                <img src="/images/EMB-Logo.png" alt="Loading..." />
+                <img src="${loadingLogoUrl}" alt="Loading..." />
             </div>
             <div class="loading-text">${text}</div>
             <div class="loading-spinner"></div>

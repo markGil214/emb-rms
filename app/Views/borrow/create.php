@@ -19,7 +19,7 @@
                 </div>
             <?php endif; ?>
 
-            <form method="POST" action="/borrows" class="space-y-6" data-confirm-message="Submit this borrow request?">
+            <form method="POST" action="<?= base_url('borrows') ?>" class="space-y-6" data-confirm-message="Submit this borrow request?">
                 <?= csrf_field() ?>
 
                 <div>
@@ -87,7 +87,7 @@
                             class="inline-flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
                         Request Borrow
                     </button>
-                    <a href="/borrows" 
+                    <a href="<?= base_url('borrows') ?>"
                        class="inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
                         Cancel
                     </a>
