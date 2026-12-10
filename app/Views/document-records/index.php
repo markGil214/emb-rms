@@ -154,7 +154,7 @@ $folders = $folders ?? [];
 
                     <?php if (can('manage_racks')): ?>
 
-                        <a href="<?= route_to('racks.index') ?>"
+                        <a href="<?= url_to('racks.index') ?>"
 
                             class="inline-flex items-center space-x-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 transition-colors duration-200 hover:bg-gray-50">
 
@@ -176,7 +176,7 @@ $folders = $folders ?? [];
 
                     <?php if (can('manage_categories')): ?>
 
-                        <a href="<?= route_to('categories.index') ?>"
+                        <a href="<?= url_to('categories.index') ?>"
 
                             class="inline-flex items-center space-x-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 transition-colors duration-200 hover:bg-gray-50">
 
@@ -202,7 +202,7 @@ $folders = $folders ?? [];
 
                             'label' => '+ Create Folder',
 
-                            'url' => route_to('records.create'),
+                            'url' => url_to('records.create'),
 
                             'style' => 'info',
 

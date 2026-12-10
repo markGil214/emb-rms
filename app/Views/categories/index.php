@@ -18,7 +18,7 @@
 
         <div class="flex items-center space-x-3 self-start lg:self-auto">
             <!-- Add Category Button -->
-            <a href="<?= route_to('categories.create') ?>" 
+            <a href="<?= url_to('categories.create') ?>"
                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg inline-flex items-center space-x-2 transition-colors duration-200">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
@@ -85,7 +85,7 @@
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                 <div class="flex items-center justify-end gap-2 flex-wrap">
-                                    <a href="<?= route_to('categories.edit', $category['category_id']) ?>" 
+                                    <a href="<?= url_to('categories.edit', $category['category_id']) ?>"
                                        class="text-blue-600 hover:text-blue-900 inline-flex items-center space-x-1"
                                        title="Edit Category">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -94,7 +94,7 @@
                                         <span>Edit</span>
                                     </a>
                                     
-                                    <form action="<?= route_to('categories.delete', $category['category_id']) ?>" method="POST" class="inline" data-confirm-message="Delete this category?">
+                                    <form action="<?= url_to('categories.delete', $category['category_id']) ?>" method="POST" class="inline" data-confirm-message="Delete this category?">
                                         <?= csrf_field() ?>
                                         <button type="submit" 
                                                 class="text-red-600 hover:text-red-900 inline-flex items-center space-x-1"

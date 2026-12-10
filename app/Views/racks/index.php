@@ -215,7 +215,7 @@ $editLocation = $editLocation ?? null;
     <div id="addRackModal" class="modal-overlay" x-data="{ open: false }">
         <div class="modal-panel">
             <h3 class="modal-title">Add New Shelf</h3>
-            <form method="post" action="<?= route_to('racks.store') ?>" data-confirm-message="Add this shelf to the selected rack?">
+            <form method="post" action="<?= url_to('racks.store') ?>" data-confirm-message="Add this shelf to the selected rack?">
                 <?= csrf_field() ?>
                 <div class="form-group">
                     <label for="rack" class="form-label">Rack</label>
@@ -258,7 +258,7 @@ $editLocation = $editLocation ?? null;
     <div id="editRackModal" class="modal-overlay">
         <div class="modal-panel">
             <h3 class="modal-title">Edit Shelf</h3>
-            <form method="post" id="editRackForm" action="<?= $editLocation ? route_to('racks.update', $editLocation['location_id']) : '#' ?>" data-confirm-message="Save changes to this shelf?">
+            <form method="post" id="editRackForm" action="<?= $editLocation ? url_to('racks.update', $editLocation['location_id']) : '#' ?>" data-confirm-message="Save changes to this shelf?">
                 <?= csrf_field() ?>
                 <div class="form-group">
                     <label for="edit-rack" class="form-label">Rack</label>

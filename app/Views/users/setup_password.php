@@ -66,7 +66,7 @@
                 </div>
             <?php endif; ?>
 
-            <form id="setupForm" method="POST" action="<?= route_to('users.complete-setup', $user['user_id']) ?>" class="space-y-6">
+            <form id="setupForm" method="POST" action="<?= url_to('users.complete-setup', $user['user_id']) ?>" class="space-y-6">
                 <?= csrf_field() ?>
 
                 <div class="form-group">

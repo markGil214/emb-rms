@@ -84,7 +84,7 @@
 
         
 
-        <form action="<?= route_to('records.update', $folder['folder_id']) ?>" method="POST" class="p-4 sm:p-6" id="editFolderForm">
+        <form action="<?= url_to('records.update', $folder['folder_id']) ?>" method="POST" class="p-4 sm:p-6" id="editFolderForm">
 
             <?= csrf_field() ?>
 
@@ -650,7 +650,7 @@
                     if (activeController) activeController.abort();
                     activeController = new AbortController();
 
-                    fetch('<?= route_to('api.phaddress.search') ?>?q=' + encodeURIComponent(query), {
+                    fetch('<?= url_to('api.phaddress.search') ?>?q=' + encodeURIComponent(query), {
                             signal: activeController.signal,
                             headers: {
                                 'X-Requested-With': 'XMLHttpRequest'

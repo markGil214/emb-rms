@@ -4,7 +4,7 @@
 
 <!-- Back Button -->
 <div class="mb-6 text-left">
-    <a href="<?= route_to('archive.index') ?>" 
+    <a href="<?= url_to('archive.index') ?>"
        class="inline-flex items-center px-3 py-2 rounded hover:bg-gray-200 transition-colors group">
         <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
@@ -15,7 +15,7 @@
 
 <!-- Search Form -->
 <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6 w-full">
-    <form method="GET" action="<?= route_to('archive.search') ?>">
+    <form method="GET" action="<?= url_to('archive.search') ?>">
         <div class="flex flex-col md:flex-row gap-4">
             <div class="flex-1">
                 <label for="q" class="block text-sm font-medium text-gray-700 mb-2">
@@ -98,7 +98,7 @@
                                 <?= isset($archive['archive_date']) ? date('M d, Y', strtotime($archive['archive_date'])) : '-' ?>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                <a href="<?= route_to('archive.show', $archive['archive_id']) ?>" 
+                                <a href="<?= url_to('archive.show', $archive['archive_id']) ?>"
                                    class="text-blue-600 hover:text-blue-900">View Details</a>
                             </td>
                         </tr>

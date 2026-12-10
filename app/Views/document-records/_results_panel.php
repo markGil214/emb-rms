@@ -125,7 +125,7 @@ $hasActiveFilters = $search !== '' || $statusFilter !== '' || $folderTypeFilter 
         </p>
 
         <?php if (can('create_document_record') && !$hasActiveFilters): ?>
-            <a href="<?= route_to('records.create') ?>"
+            <a href="<?= url_to('records.create') ?>"
                 class="inline-flex items-center space-x-2 rounded-lg bg-blue-600 px-4 py-2 text-white transition-colors duration-200 hover:bg-blue-700">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
@@ -238,7 +238,7 @@ $hasActiveFilters = $search !== '' || $statusFilter !== '' || $folderTypeFilter 
                                     <?= view('components/button', [
                                         'label' => 'View',
                                         'type' => 'link',
-                                        'url' => route_to('records.show', $folder['folder_id']),
+                                        'url' => url_to('records.show', $folder['folder_id']),
                                         'style' => 'info',
                                         'title' => 'View Details',
                                         'confirm' => null,
@@ -249,7 +249,7 @@ $hasActiveFilters = $search !== '' || $statusFilter !== '' || $folderTypeFilter 
                                         <?= view('components/button', [
                                             'label' => 'Edit',
                                             'type' => 'link',
-                                            'url' => route_to('records.edit', $folder['folder_id']),
+                                            'url' => url_to('records.edit', $folder['folder_id']),
                                             'style' => 'info',
                                             'title' => 'Edit Folder',
                                             'confirm' => null,
@@ -261,12 +261,12 @@ $hasActiveFilters = $search !== '' || $statusFilter !== '' || $folderTypeFilter 
                                 <?php if (can('approve_folder_creation') && ($folderStatus === 'Pending' || $folderStatus === 'Pending Update')): ?>
                                     <?php $isPendingUpdate = $folderStatus === 'Pending Update'; ?>
                                     <?php if ($isPendingUpdate): ?>
-                                        <form action="<?= route_to('records.approve', $folder['folder_id']) ?>" method="POST" style="display:inline;" class="update-diff-form" data-diff-url="<?= route_to('records.editRequestDiff', $folder['folder_id']) ?>" data-diff-action="approve">
+                                        <form action="<?= url_to('records.approve', $folder['folder_id']) ?>" method="POST" style="display:inline;" class="update-diff-form" data-diff-url="<?= url_to('records.editRequestDiff', $folder['folder_id']) ?>" data-diff-action="approve">
                                             <?= csrf_field() ?>
                                             <button type="submit" class="disposal-action disposal-action--primary px-3 py-2">Approve Update</button>
                                         </form>
 
-                                        <form action="<?= route_to('records.decline', $folder['folder_id']) ?>" method="POST" style="display:inline;" class="update-diff-form" data-diff-url="<?= route_to('records.editRequestDiff', $folder['folder_id']) ?>" data-diff-action="decline">
+                                        <form action="<?= url_to('records.decline', $folder['folder_id']) ?>" method="POST" style="display:inline;" class="update-diff-form" data-diff-url="<?= url_to('records.editRequestDiff', $folder['folder_id']) ?>" data-diff-action="decline">
                                             <?= csrf_field() ?>
                                             <button type="submit" class="disposal-action disposal-action--danger px-3 py-2">Decline Update</button>
                                         </form>
@@ -275,7 +275,7 @@ $hasActiveFilters = $search !== '' || $statusFilter !== '' || $folderTypeFilter 
                                             'label' => 'Approve Creation',
                                             'type' => 'submit',
                                             'style' => 'primary',
-                                            'action' => route_to('records.approve', $folder['folder_id']),
+                                            'action' => url_to('records.approve', $folder['folder_id']),
                                             'confirm' => 'Are you sure you want to approve this folder creation?',
                                             'class' => 'px-3 py-2'
                                         ]) ?>
@@ -283,7 +283,7 @@ $hasActiveFilters = $search !== '' || $statusFilter !== '' || $folderTypeFilter 
                                             'label' => 'Decline Creation',
                                             'type' => 'submit',
                                             'style' => 'danger',
-                                            'action' => route_to('records.decline', $folder['folder_id']),
+                                            'action' => url_to('records.decline', $folder['folder_id']),
                                             'confirm' => 'Are you sure you want to decline this folder creation?',
                                             'class' => 'px-3 py-2'
                                         ]) ?>
@@ -296,7 +296,7 @@ $hasActiveFilters = $search !== '' || $statusFilter !== '' || $folderTypeFilter 
                                         'type' => 'submit',
                                         'style' => 'secondary',
                                         'class' => 'text-green-700 px-3 py-2',
-                                        'action' => route_to('records.archive', $folder['folder_id']),
+                                        'action' => url_to('records.archive', $folder['folder_id']),
                                         'confirm' => 'Submit this folder for archive approval?'
                                     ]) ?>
                                 <?php elseif ($folderStatus === 'Archived'): ?>

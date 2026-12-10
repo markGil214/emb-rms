@@ -363,7 +363,7 @@
             <h1 class="text-3xl font-black text-gray-900 tracking-tight">User Management</h1>
             <p class="text-base text-gray-500 mt-1">Manage system access, monitor account status, and control security blocks.</p>
         </div>
-        <a href="<?= route_to('users.create') ?>" class="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-blue-100 transition-all transform hover:-translate-y-0.5">
+        <a href="<?= url_to('users.create') ?>" class="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-blue-100 transition-all transform hover:-translate-y-0.5">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
             Add New User
         </a>
@@ -371,7 +371,7 @@
 
     <!-- Filters Section -->
     <div class="filter-container">
-        <form method="GET" action="<?= route_to('users.index') ?>">
+        <form method="GET" action="<?= url_to('users.index') ?>">
             <div class="filter-row">
                 <div class="search-wrapper">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
@@ -492,7 +492,7 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-right">
                                     <div class="flex items-center justify-end gap-2">
-                                        <a href="<?= route_to('users.show', $user['user_id']) ?>" class="view-btn" title="View details and recent activity">
+                                        <a href="<?= url_to('users.show', $user['user_id']) ?>" class="view-btn" title="View details and recent activity">
                                             View
                                         </a>
                                         <button type="button" class="update-btn" onclick="openUpdateModal(<?= esc($user['user_id']) ?>, '<?= esc($user['first_name'] ?? '', 'js') ?>', '<?= esc($user['last_name'] ?? '', 'js') ?>', '<?= esc($user['email'] ?? '', 'js') ?>', '<?= esc($status, 'js') ?>')" <?= $isSelf ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : '' ?>>

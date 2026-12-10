@@ -392,7 +392,7 @@
     ?>
     <div class="container">
         <div class="top-bar">
-            <a class="back-link" href="<?= route_to('records.show', $folder['folder_id']) ?>">Back to Document Details</a>
+            <a class="back-link" href="<?= url_to('records.show', $folder['folder_id']) ?>">Back to Document Details</a>
 
             <div class="folder-meta">
                 Folder

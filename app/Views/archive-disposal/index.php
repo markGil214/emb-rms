@@ -786,7 +786,7 @@
                 <h2 class="text-xl font-semibold text-gray-900">Archive & Disposal Records</h2>
                 <p class="archive-helper-text">Track and manage archival records through their lifecycle: archival, retention review, and disposal approval.</p>
                 <?php if ($activeStatusFilter !== ''): ?>
-                    <a href="<?= route_to('archive.index') ?>" class="inline-flex mt-2 text-sm font-semibold text-blue-700 hover:text-blue-900">
+                    <a href="<?= url_to('archive.index') ?>" class="inline-flex mt-2 text-sm font-semibold text-blue-700 hover:text-blue-900">
                         Clear <?= esc($activeStatusFilter) ?> filter
                     </a>
                 <?php endif; ?>
@@ -960,7 +960,7 @@
                                         <?php if (!empty($request['view_route']) && !empty($request['view_id'])): ?>
                                             <?= view('components/button', [
                                                 'label' => 'View',
-                                                'url' => route_to($request['view_route'], $request['view_id']),
+                                                'url' => url_to($request['view_route'], $request['view_id']),
                                                 'style' => 'info'
                                             ]) ?>
                                         <?php endif; ?>
@@ -970,7 +970,7 @@
                                                 'label' => 'Approve',
                                                 'type' => 'submit',
                                                 'style' => 'primary',
-                                                'action' => route_to($request['approve_route'], $request['route_id']),
+                                                'action' => url_to($request['approve_route'], $request['route_id']),
                                                 'confirm' => $request['confirm_message'] ?? 'Approve this restoration request?',
                                                 'bulkAction' => 'approve'
                                             ]) ?>
@@ -979,7 +979,7 @@
                                                 'label' => 'Approve',
                                                 'type' => 'submit',
                                                 'style' => 'primary',
-                                                'action' => route_to($request['approve_route'], $request['route_id']),
+                                                'action' => url_to($request['approve_route'], $request['route_id']),
                                                 'confirm' => $request['confirm_message'] ?? 'Approve this archive request?',
                                                 'bulkAction' => 'approve'
                                             ]) ?>
@@ -988,7 +988,7 @@
                                                     'label' => 'Reject',
                                                     'type' => 'submit',
                                                     'style' => 'danger',
-                                                    'action' => route_to($request['decline_route'], $request['route_id']),
+                                                    'action' => url_to($request['decline_route'], $request['route_id']),
                                                     'confirm' => $request['decline_confirm_message'] ?? 'Reject this archive request?',
                                                     'bulkAction' => 'reject'
                                                 ]) ?>
@@ -998,7 +998,7 @@
                                                 'label' => 'Approve',
                                                 'type' => 'submit',
                                                 'style' => 'primary',
-                                                'action' => route_to($request['approve_route'], $request['route_id']),
+                                                'action' => url_to($request['approve_route'], $request['route_id']),
                                                 'confirm' => $request['confirm_message'] ?? 'Approve this disposal request?',
                                                 'bulkAction' => 'approve'
                                             ]) ?>
@@ -1007,7 +1007,7 @@
                                                     'label' => 'Reject',
                                                     'type' => 'submit',
                                                     'style' => 'danger',
-                                                    'action' => route_to($request['decline_route'], $request['route_id']),
+                                                    'action' => url_to($request['decline_route'], $request['route_id']),
                                                     'confirm' => $request['decline_confirm_message'] ?? 'Reject this disposal request?',
                                                     'bulkAction' => 'reject'
                                                 ]) ?>
@@ -1019,7 +1019,7 @@
                                                 'label' => 'Mark Complete',
                                                 'type' => 'submit',
                                                 'style' => 'secondary',
-                                                'action' => route_to($request['approve_route'], $request['route_id']),
+                                                'action' => url_to($request['approve_route'], $request['route_id']),
                                                 'confirm' => $request['confirm_message'] ?? 'Mark this archive disposal as completed?'
                                             ]) ?>
                                         <?php endif; ?>
@@ -1134,7 +1134,7 @@
                                     <div class="flex items-center gap-2">
                                         <?= view('components/button', [
                                             'label' => 'View',
-                                            'url' => route_to('records.show', $folderId),
+                                            'url' => url_to('records.show', $folderId),
                                             'style' => 'info'
                                         ]) ?>
 
@@ -1144,7 +1144,7 @@
                                                     'label' => 'Approve',
                                                     'type' => 'submit',
                                                     'style' => 'primary',
-                                                    'action' => route_to('restoration.approve', $pendingRestoration['restoration_request_id']),
+                                                    'action' => url_to('restoration.approve', $pendingRestoration['restoration_request_id']),
                                                     'confirm' => 'Approve this restoration request?',
                                                     'bulkAction' => 'approve'
                                                 ]) ?>
@@ -1152,7 +1152,7 @@
                                                     'label' => 'Reject',
                                                     'type' => 'submit',
                                                     'style' => 'danger',
-                                                    'action' => route_to('restoration.reject', $pendingRestoration['restoration_request_id']),
+                                                    'action' => url_to('restoration.reject', $pendingRestoration['restoration_request_id']),
                                                     'confirm' => 'Reject this restoration request and keep folder archived?',
                                                     'bulkAction' => 'reject'
                                                 ]) ?>
@@ -1165,7 +1165,7 @@
                                                     'label' => 'Approve',
                                                     'type' => 'submit',
                                                     'style' => 'primary',
-                                                    'action' => route_to('disposal.approve', $record['disposal_id']),
+                                                    'action' => url_to('disposal.approve', $record['disposal_id']),
                                                     'confirm' => 'Approve this disposal request?',
                                                     'bulkAction' => 'approve'
                                                 ]) ?>
@@ -1173,7 +1173,7 @@
                                                     'label' => 'Reject',
                                                     'type' => 'submit',
                                                     'style' => 'danger',
-                                                    'action' => route_to('disposal.reject', $record['disposal_id']),
+                                                    'action' => url_to('disposal.reject', $record['disposal_id']),
                                                     'confirm' => 'Reject this disposal request and keep folder archived?',
                                                     'bulkAction' => 'reject'
                                                 ]) ?>
@@ -1184,7 +1184,7 @@
                                                     'label' => 'Complete',
                                                     'type' => 'submit',
                                                     'style' => 'secondary',
-                                                    'action' => route_to('disposal.complete', $record['disposal_id']),
+                                                    'action' => url_to('disposal.complete', $record['disposal_id']),
                                                     'confirm' => 'Mark this archive disposal as completed?'
                                                 ]) ?>
                                             <?php endif; ?>
@@ -1194,7 +1194,7 @@
                                                     'label' => 'Restore',
                                                     'type' => 'submit',
                                                     'style' => 'primary',
-                                                    'action' => route_to('archive.restore', $folderId),
+                                                    'action' => url_to('archive.restore', $folderId),
                                                     'confirm' => 'Submit a restoration request for this folder?',
                                                     'bulkAction' => 'restore'
                                                 ]) ?>

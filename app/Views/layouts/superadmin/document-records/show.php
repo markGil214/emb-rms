@@ -30,7 +30,7 @@
 
     <div class="mb-4" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
 
-          <a href="<?= route_to('records') ?>" 
+          <a href="<?= url_to('records') ?>"
 
               class="px-4 py-2 text-gray-700 rounded-lg hover:bg-gray-300 font-medium inline-flex items-center" style="white-space:nowrap;">
 
@@ -46,7 +46,7 @@
 
         <?php if (!in_array($folder['status'] ?? '', ['Pending', 'Pending Update', 'Archived'], true)): ?>
         <div class="flex items-center gap-2" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-left:auto; justify-content:flex-end;">
-            <a href="<?= route_to('records.history', $folder['folder_id']) ?>"
+            <a href="<?= url_to('records.history', $folder['folder_id']) ?>"
                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium inline-flex items-center" style="white-space:nowrap;">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -361,7 +361,7 @@
 
                                             <?= view('components/button', [
                                                 'label' => 'Download',
-                                                'url' => route_to('file.download', $file['file_id']),
+                                                'url' => url_to('file.download', $file['file_id']),
                                                 'style' => 'info',
                                             ]) ?>
 
@@ -370,7 +370,7 @@
                                                     'label' => 'Request Disposal',
                                                     'type' => 'submit',
                                                     'style' => 'warning',
-                                                    'action' => route_to('file.request-disposal', $file['file_id']),
+                                                    'action' => url_to('file.request-disposal', $file['file_id']),
                                                     'confirm' => 'Submit disposal request for this file?',
                                                 ]) ?>
                                             <?php endif; ?>
@@ -427,7 +427,7 @@
                 </div>
 
                 <div class="p-6">
-                    <form action="<?= route_to('file.upload', $folder['folder_id']) ?>" method="POST" enctype="multipart/form-data" class="space-y-4">
+                    <form action="<?= url_to('file.upload', $folder['folder_id']) ?>" method="POST" enctype="multipart/form-data" class="space-y-4">
                         <?= csrf_field() ?>
 
                         <div>

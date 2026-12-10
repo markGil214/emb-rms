@@ -832,9 +832,9 @@ $headerNotificationsJson = json_encode($headerNotifications, JSON_HEX_TAG | JSON
                 <hr class ="mt-4">
             </li>
             <li>
-                <a href="<?= route_to('dashboard') ?>" 
+                <a href="<?= url_to('dashboard') ?>"
                 class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group"
-                :class="window.location.pathname === '<?= route_to('dashboard') ?>' ? 'bg-green-900' : ''">
+                :class="window.location.pathname === '<?= parse_url(url_to('dashboard'), PHP_URL_PATH) ?>' ? 'bg-green-900' : ''">
                     <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
                     </svg>
@@ -843,8 +843,8 @@ $headerNotificationsJson = json_encode($headerNotifications, JSON_HEX_TAG | JSON
             </li>
             <li>
                 <?php if (can('view_shelf_map')): ?>
-                <a href="<?= route_to('shelfmap') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group"
-                :class="window.location.pathname === '<?= route_to('shelfmap') ?>' ? 'bg-green-900' : ''">
+                <a href="<?= url_to('shelfmap') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group"
+                :class="window.location.pathname === '<?= parse_url(url_to('shelfmap'), PHP_URL_PATH) ?>' ? 'bg-green-900' : ''">
                     <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
                     </svg>
@@ -855,8 +855,8 @@ $headerNotificationsJson = json_encode($headerNotifications, JSON_HEX_TAG | JSON
 
             <li>
                     <?php if (can('view_documents') || can('create_document_record') || can('edit_document_metadata') || can('search_documents') || can('manage_racks') || can('manage_categories') || can('approve_folder_creation') || can('approve_archive')): ?>
-                <a href="<?= route_to('records') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group"
-                :class="window.location.pathname === '<?= route_to('records') ?>' ? 'bg-green-900' : ''">
+                <a href="<?= url_to('records') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group"
+                :class="window.location.pathname === '<?= parse_url(url_to('records'), PHP_URL_PATH) ?>' ? 'bg-green-900' : ''">
                     <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                     </svg>
@@ -867,8 +867,8 @@ $headerNotificationsJson = json_encode($headerNotifications, JSON_HEX_TAG | JSON
 
             <li>
                 <?php if (can('request_borrow') || can('approve_borrow_requests') || can('view_borrow')): ?>
-                <a href="<?= route_to('borrows.index') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group"
-                :class="window.location.pathname === '<?= route_to('borrows.index') ?>' ? 'bg-green-900' : ''">
+                <a href="<?= url_to('borrows.index') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group"
+                :class="window.location.pathname === '<?= parse_url(url_to('borrows.index'), PHP_URL_PATH) ?>' ? 'bg-green-900' : ''">
                     <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
                     </svg>
@@ -884,8 +884,8 @@ $headerNotificationsJson = json_encode($headerNotifications, JSON_HEX_TAG | JSON
 
             <li>
                 <?php if (can('initiate_relocation') || can('approve_relocation')): ?>
-                <a href="<?= route_to('relocations.index') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group"
-                :class="window.location.pathname === '<?= route_to('relocations.index') ?>' ? 'bg-green-900' : ''">
+                <a href="<?= url_to('relocations.index') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group"
+                :class="window.location.pathname === '<?= parse_url(url_to('relocations.index'), PHP_URL_PATH) ?>' ? 'bg-green-900' : ''">
                     <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
                     </svg>
@@ -896,8 +896,8 @@ $headerNotificationsJson = json_encode($headerNotifications, JSON_HEX_TAG | JSON
 
             <li>
                 <?php if (can('approve_archive') || can('request_restore') || can('approve_restore')): ?>
-                <a href="<?= route_to('archive.index') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group"
-                :class="window.location.pathname === '<?= route_to('archive.index') ?>' ? 'bg-green-900' : ''">
+                <a href="<?= url_to('archive.index') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group"
+                :class="window.location.pathname === '<?= parse_url(url_to('archive.index'), PHP_URL_PATH) ?>' ? 'bg-green-900' : ''">
                     <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path>
                     </svg>
@@ -908,8 +908,8 @@ $headerNotificationsJson = json_encode($headerNotifications, JSON_HEX_TAG | JSON
 
             <li>
                 <?php if (can('request_disposal') || can('approve_disposal')): ?>
-                <a href="<?= route_to('disposal.index') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group"
-                :class="window.location.pathname === '<?= route_to('disposal.index') ?>' ? 'bg-green-900' : ''">
+                <a href="<?= url_to('disposal.index') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group"
+                :class="window.location.pathname === '<?= parse_url(url_to('disposal.index'), PHP_URL_PATH) ?>' ? 'bg-green-900' : ''">
                     <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                     </svg>
@@ -925,8 +925,8 @@ $headerNotificationsJson = json_encode($headerNotifications, JSON_HEX_TAG | JSON
 
             <li>
                 <?php if (can('manage_users')): ?>
-                <a href="<?= route_to('users.index') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group"
-                :class="window.location.pathname === '<?= route_to('users.index') ?>' ? 'bg-green-900' : ''">
+                <a href="<?= url_to('users.index') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group"
+                :class="window.location.pathname === '<?= parse_url(url_to('users.index'), PHP_URL_PATH) ?>' ? 'bg-green-900' : ''">
                     <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-1a4 4 0 00-4-4h-2m-4 5H2v-1a4 4 0 014-4h2m8-5a4 4 0 11-8 0 4 4 0 018 0zm6 3a3 3 0 100-6 3 3 0 000 6zM6 12a3 3 0 100-6 0 4 4 0 000 6z"></path>
                     </svg>
@@ -937,7 +937,7 @@ $headerNotificationsJson = json_encode($headerNotifications, JSON_HEX_TAG | JSON
 
             <li>
                 <?php if (can('manage_users')): ?>
-                <a href="<?= route_to('permissions.index') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group">
+                <a href="<?= url_to('permissions.index') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group">
                     <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                     </svg>

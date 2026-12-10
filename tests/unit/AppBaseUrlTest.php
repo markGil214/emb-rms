@@ -31,6 +31,14 @@ class AppBaseUrlTest extends CIUnitTestCase
         );
     }
 
+    public function testNamedRouteUrlIncludesApplicationBasePath(): void
+    {
+        $this->assertSame(
+            parse_url(base_url('shelfmap'), PHP_URL_PATH),
+            parse_url(url_to('shelfmap'), PHP_URL_PATH)
+        );
+    }
+
     private function detectBaseUrl(array $serverVariables): string
     {
         $originalServer = $_SERVER;
