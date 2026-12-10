@@ -453,13 +453,14 @@ class App extends BaseConfig
 	 */
 	private function detectBaseURL(): string
 	{
-		$protocol = ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || $_SERVER['SERVER_PORT'] == 443) ? 'https://' : 'http://';
+		$serverPort = (int) ($_SERVER['SERVER_PORT'] ?? 0);
+		$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || $serverPort === 443;
+		$protocol = $isHttps ? 'https://' : 'http://';
 		$host = $_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? 'localhost:8080';
 		$port = '';
 		
 		// Check if port is explicitly set and not standard
 		if (isset($_SERVER['SERVER_PORT'])) {
-			$serverPort = (int)$_SERVER['SERVER_PORT'];
 			if (($protocol === 'http://' && $serverPort !== 80) || ($protocol === 'https://' && $serverPort !== 443)) {
 				if (strpos($host, ':') === false) {
 					$port = ':' . $serverPort;
@@ -469,9 +470,36 @@ class App extends BaseConfig
 
 		// Detect subfolder path from SCRIPT_NAME (e.g. /emb-rms-main/public/index.php)
 		$scriptPath = '';
-		if (isset($_SERVER['SCRIPT_NAME'])) {
-			$scriptPath = dirname($_SERVER['SCRIPT_NAME']);
-			$scriptPath = rtrim(str_replace('\\', '/', $scriptPath), '/');
+		$scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+		if ($scriptName !== '') {
+			$scriptPath = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
+		}
+
+		if ($scriptPath === '.') {
+			$scriptPath = '';
+		}
+
+		if ($scriptPath === '') {
+			$scriptFilename = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_FILENAME'] ?? ''));
+			$documentRoot = rtrim(
+				str_replace('\\', '/', (string) ($_SERVER['DOCUMENT_ROOT'] ?? '')),
+				'/'
+			);
+			$documentRootPrefix = $documentRoot . '/';
+
+			if (
+				$documentRoot !== ''
+				&& stripos($scriptFilename, $documentRootPrefix) === 0
+			) {
+				$scriptPath = rtrim(
+					str_replace('\\', '/', dirname(substr($scriptFilename, strlen($documentRoot)))),
+					'/'
+				);
+			}
+		}
+
+		if (strtolower(basename($scriptPath)) === 'public') {
+			$scriptPath = rtrim(str_replace('\\', '/', dirname($scriptPath)), '/');
 		}
 		
 		return $protocol . $host . $port . $scriptPath . '/';
