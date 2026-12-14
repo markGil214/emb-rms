@@ -241,9 +241,11 @@ $routes->group('', ['filter' => 'auth'], function($routes) {
 
 $routes->group('reports', ['filter' => 'auth'], function($routes) {
 
-    $routes->get('/overdue',                  'ReportController::viewOverdue',      ['as' => 'reports.overdue', 'filter' => 'permission:approve_borrow_requests']);
+    // No leading slash inside a group: 'reports' + '/overdue' registers as
+    // 'reports//overdue', which /reports/overdue never matches.
+    $routes->get('overdue',                   'ReportController::viewOverdue',      ['as' => 'reports.overdue', 'filter' => 'permission:approve_borrow_requests']);
 
-    $routes->get('/overdue/export',           'ReportController::exportOverdueCSV', ['as' => 'reports.overdue.export', 'filter' => 'permission:approve_borrow_requests']);
+    $routes->get('overdue/export',            'ReportController::exportOverdueCSV', ['as' => 'reports.overdue.export', 'filter' => 'permission:approve_borrow_requests']);
 
 });
 

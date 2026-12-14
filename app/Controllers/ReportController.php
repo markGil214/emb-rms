@@ -113,9 +113,10 @@ class ReportController extends BaseController
             'Request Date',
         ];
 
-        // Open output buffer as CSV file
-        $output = fopen('php://output', 'w');
-        fputcsv($output, $headers);
+        // Build in a seekable in-memory stream (php://output can't be
+        // rewound, and writing to it would bypass the Response).
+        $output = fopen('php://temp', 'r+');
+        fputcsv($output, $headers, ',', '"', '');
 
         // Add data rows
         foreach ($overdue as $item) {
@@ -137,37 +138,12 @@ class ReportController extends BaseController
                 date('Y-m-d', strtotime($item['created_at'])),
             ];
 
-            fputcsv($output, $row);
+            fputcsv($output, $row, ',', '"', '');
         }
 
-        // Get CSV content
-        $csv = ob_get_clean();
         rewind($output);
         $csv = stream_get_contents($output);
         fclose($output);
-
-        // Alternative: build string manually
-        $csv = implode(',', array_map('csvEscape', $headers)) . "\n";
-        foreach ($overdue as $item) {
-            $folder = $this->folderModel->find($item['folder_id']);
-            $daysOverdue = ceil((strtotime(date('Y-m-d')) - strtotime($item['expected_return_date'])) / (60 * 60 * 24));
-
-            $row = [
-                $item['transaction_id'],
-                $folder['file_code'] ?? 'N/A',
-                $folder['company_name'] ?? 'N/A',
-                $item['borrower_name'],
-                substr($item['purpose'] ?? '', 0, 50),
-                date('Y-m-d', strtotime($item['expected_return_date'])),
-                max(1, $daysOverdue),
-                $item['status'],
-                $item['notification_status'] ?? 'None',
-                $item['last_notification_sent_at'] ? date('Y-m-d H:i', strtotime($item['last_notification_sent_at'])) : 'Never',
-                $item['escalated_to_manager'] ? 'Yes' : 'No',
-                date('Y-m-d', strtotime($item['created_at'])),
-            ];
-            $csv .= implode(',', array_map('csvEscape', $row)) . "\n";
-        }
 
         return $csv;
     }
@@ -241,15 +217,4 @@ class ReportController extends BaseController
             return redirect()->back()->with('error', 'Failed to load report');
         }
     }
-}
-
-/**
- * Helper function to escape CSV fields
- */
-function csvEscape($value)
-{
-    if (preg_match('/[,"\n\r]/', $value)) {
-        return '"' . str_replace('"', '""', $value) . '"';
-    }
-    return $value;
 }
