@@ -358,7 +358,7 @@
             return 'N/A';
         };
 
-        $formatRelocationStatus = static function (string $status = null, string $historyKind = 'request'): array {
+        $formatRelocationStatus = static function (?string $status = null, string $historyKind = 'request'): array {
             $normalized = strtolower(trim((string) $status));
 
             if ($historyKind === 'movement') {
