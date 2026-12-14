@@ -163,7 +163,8 @@ class BorrowRequestController extends BaseController
         // Users can view own records OR if authorized to view all
         $userId = auth_user()['user_id'];
         if (
-            $borrow['created_by'] !== $userId &&
+            // Cast both: the DB returns strings, the session may hold an int.
+            (int) $borrow['created_by'] !== (int) $userId &&
             !can('approve_borrow_requests')
         ) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
@@ -356,11 +357,17 @@ class BorrowRequestController extends BaseController
     public function borrowed()
     {
         // Get all currently borrowed items (status = Borrowed, not yet returned)
-        $borrowed = $this->borrowModel->where('actual_return_date IS NULL')
-                                      ->where('status', 'Borrowed')
-                                      ->orderBy('borrowed_at', 'DESC')
-                                      ->orderBy('transaction_id', 'DESC')
-                                      ->findAll();
+        $query = $this->borrowModel->where('actual_return_date IS NULL')
+                                   ->where('status', 'Borrowed');
+
+        // Requesters (e.g. employees) only see their own borrowed items.
+        if (!can('approve_borrow_requests')) {
+            $query->where('created_by', auth_user()['user_id']);
+        }
+
+        $borrowed = $query->orderBy('borrowed_at', 'DESC')
+                          ->orderBy('transaction_id', 'DESC')
+                          ->findAll();
 
         return view('borrow/borrowed', [
             'title' => 'Currently Borrowed Items',

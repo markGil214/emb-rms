@@ -167,6 +167,7 @@ class PermissionController extends BaseController
 					'super_admin' => 'SuperAdmin',
 					'admin' => 'Admin',
 					'records_officer' => 'RecordsOfficer',
+					'employee' => 'Employee',
 				];
 				$legacyRoleName = $roleNameMap[strtolower($newRole['role_name'])] ?? $newRole['role_name'];
 				$db->table('users')->where('user_id', $userId)->update(['role' => $legacyRoleName]);

@@ -70,6 +70,10 @@ class Permissions
     public static function roleDefaults()
     {
         return [
+            'employee' => [
+                'view_borrow',
+                'request_borrow',
+            ],
             'records_officer' => [
                 'view_documents',
                 'create_document_record',

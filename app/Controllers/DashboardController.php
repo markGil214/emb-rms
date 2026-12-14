@@ -69,6 +69,22 @@ class DashboardController extends BaseController
             $data['recentActivity'] = $this->getTeamActivityFeed($db, 20);
             $data['documentStats'] = $documentStats;
 
+        } elseif ($userRole === 'employee') {
+            // Requester-only role: show document availability plus the
+            // employee's own borrow requests, never other users' activity.
+            $documentStats = $this->getDocumentStatusCounts($db);
+
+            $data['dashboardTitle'] = 'My Borrow Requests';
+            $data['stats'] = [
+                'accessibleDocuments' => $db->table('folders')->countAll(),
+                'pendingRequests' => $db->table('borrow_transactions')
+                    ->where('created_by', $userId)
+                    ->where('status', 'Pending')
+                    ->countAllResults(),
+            ];
+            $data['recentActivity'] = $this->getUserActivityFeed($db, $userId, 20);
+            $data['documentStats'] = $documentStats;
+
         } else { // records_officer
             // Get document status counts from database
             $documentStats = $this->getDocumentStatusCounts($db);

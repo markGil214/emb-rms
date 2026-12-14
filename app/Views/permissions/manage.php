@@ -120,6 +120,7 @@ $firstGroupId = !empty($allPermissions) ? array_keys($allPermissions)[0] : '';
     .role-super_admin { background: #fee2e2; color: #991b1b; }
     .role-admin { background: #e0f2fe; color: #075985; }
     .role-records_officer { background: #f0fdf4; color: #166534; }
+    .role-employee { background: #fef3c7; color: #92400e; }
 
     #saveBar {
         position: fixed;
@@ -152,6 +153,7 @@ $firstGroupId = !empty($allPermissions) ? array_keys($allPermissions)[0] : '';
     .dark .role-super_admin { background: rgba(220, 38, 38, 0.2); color: #fca5a5; }
     .dark .role-admin { background: rgba(14, 165, 233, 0.2); color: #7dd3fc; }
     .dark .role-records_officer { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .dark .role-employee { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
 </style>
 
 <div class="max-w-8xl mx-auto px-4 py-8">

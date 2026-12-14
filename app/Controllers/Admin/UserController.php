@@ -135,6 +135,7 @@ class UserController extends BaseController
 			'super_admin' => 'SuperAdmin',
 			'admin' => 'Admin',
 			'records_officer' => 'RecordsOfficer',
+			'employee' => 'Employee',
 		];
         
         $systemRole = $roleNameMap[$rawRoleName] ?? $role['role_name'];

@@ -16,6 +16,11 @@ class RoleSeeder extends Seeder
 
         $roles = [
             [
+                'role_name' => 'employee',
+                'description' => 'Employee - Can only request to borrow documents and track own requests',
+                'is_system_role' => true,
+            ],
+            [
                 'role_name' => 'records_officer',
                 'description' => 'Standard user - Core document operations only',
                 'is_system_role' => true,
