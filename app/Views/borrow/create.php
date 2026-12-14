@@ -43,6 +43,22 @@
                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm <?= $borrower['lockEmail'] ? 'bg-gray-100 text-gray-600 cursor-not-allowed' : '' ?>">
                 </div>
 
+                <fieldset>
+                    <legend class="block text-sm font-medium text-gray-700">What do you need?</legend>
+                    <div class="mt-2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+                        <label style="display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #d1d5db;border-radius:8px;cursor:pointer;">
+                            <input type="radio" name="access_type" value="physical" <?= ($accessType ?? 'physical') === 'physical' ? 'checked' : '' ?> style="margin-top:3px;">
+                            <span><span class="text-sm font-medium text-gray-900">Physical folder</span><br>
+                            <span class="text-xs text-gray-500">Borrow the original folder. It must be returned.</span></span>
+                        </label>
+                        <label style="display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #d1d5db;border-radius:8px;cursor:pointer;">
+                            <input type="radio" name="access_type" value="digital" <?= ($accessType ?? '') === 'digital' ? 'checked' : '' ?> style="margin-top:3px;">
+                            <span><span class="text-sm font-medium text-gray-900">Digital access</span><br>
+                            <span class="text-xs text-gray-500">View the scanned files online until the end date.</span></span>
+                        </label>
+                    </div>
+                </fieldset>
+
                 <div>
                     <label for="folderSearch" class="block text-sm font-medium text-gray-700">Select Folder</label>
                     <div class="mt-1 relative">
@@ -68,7 +84,7 @@
                 </div>
 
                 <div>
-                    <label for="expected_return_days" class="block text-sm font-medium text-gray-700">Expected Return Period</label>
+                    <label for="expected_return_days" id="periodLabel" class="block text-sm font-medium text-gray-700">Expected Return Period</label>
                     <select id="expected_return_days" required
                             class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
                         <option value="7">7 days</option>
@@ -120,7 +136,20 @@
         const target = new Date();
         target.setDate(target.getDate() + selectedDays);
         hiddenDateInput.value = formatDateYmd(target);
-        preview.textContent = `Return date: ${target.toLocaleDateString()}`;
+        preview.textContent = (currentAccessType() === 'digital' ? 'Access ends: ' : 'Return date: ') + target.toLocaleDateString();
+    }
+
+    function currentAccessType() {
+        const checked = document.querySelector('input[name="access_type"]:checked');
+        return checked ? checked.value : 'physical';
+    }
+
+    // Physical needs the folder on the shelf; digital needs scanned files.
+    function folderEligibility(f) {
+        if (currentAccessType() === 'digital') {
+            return f.digital_ok ? null : (f.file_count > 0 ? 'Not available' : 'No scanned files');
+        }
+        return f.status === 'Available' ? null : f.status;
     }
 
     function setInitialExpectedReturnDate() {
@@ -152,8 +181,8 @@
         }
 
         const filtered = folders.filter(f =>
-            f.file_code.toLowerCase().includes(query) ||
-            f.company_name.toLowerCase().includes(query)
+            (f.file_code || '').toLowerCase().includes(query) ||
+            (f.company_name || '').toLowerCase().includes(query)
         );
 
         if (filtered.length === 0) {
@@ -162,38 +191,72 @@
             return;
         }
 
-        results.innerHTML = filtered.map(f => {
-            const isAvailable = f.status === 'Available';
-            const statusBadge = isAvailable
-                ? ''
-                : `<span style="font-size:10px;padding:1px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-weight:700;margin-left:8px;">${f.status}</span>`;
-
-            if (isAvailable) {
-                return `<div onclick="selectFolder(${f.folder_id}, '${f.file_code}', '${f.company_name}')"
-                              class="p-3 hover:bg-blue-50 cursor-pointer border-b border-gray-200 last:border-b-0">
-                            <div class="font-medium text-gray-900 flex items-center">${f.file_code}${statusBadge}</div>
-                            <div class="text-sm text-gray-600">${f.company_name}</div>
-                        </div>`;
+        // Built with DOM nodes, not HTML strings, so folder names can't
+        // inject markup or script.
+        results.replaceChildren();
+        filtered.forEach(f => {
+            const blocked = folderEligibility(f);
+            const row = document.createElement('div');
+            row.className = 'p-3 border-b border-gray-200 last:border-b-0 ' + (blocked ? '' : 'hover:bg-blue-50 cursor-pointer');
+            if (blocked) {
+                row.style.background = '#f9fafb';
+                row.style.cursor = 'not-allowed';
+                row.title = 'Not available for this request type: ' + blocked;
             } else {
-                return `<div class="p-3 border-b border-gray-200 last:border-b-0"
-                              style="background:#f9fafb;cursor:not-allowed;"
-                              title="Not available for borrowing — Status: ${f.status}">
-                            <div class="font-medium flex items-center" style="color:#9ca3af;">${f.file_code}${statusBadge}</div>
-                            <div class="text-sm" style="color:#d1d5db;">${f.company_name}</div>
-                        </div>`;
+                row.addEventListener('click', () => selectFolder(f));
             }
-        }).join('');
+
+            const title = document.createElement('div');
+            title.className = 'font-medium flex items-center' + (blocked ? '' : ' text-gray-900');
+            if (blocked) title.style.color = '#9ca3af';
+            title.textContent = f.file_code || '—';
+            if (blocked) {
+                const badge = document.createElement('span');
+                badge.style.cssText = 'font-size:10px;padding:1px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-weight:700;margin-left:8px;';
+                badge.textContent = blocked;
+                title.appendChild(badge);
+            }
+
+            const sub = document.createElement('div');
+            sub.className = 'text-sm' + (blocked ? '' : ' text-gray-600');
+            if (blocked) sub.style.color = '#9ca3af';
+            sub.textContent = f.company_name + (f.file_count > 0 ? ` · ${f.file_count} scanned file${f.file_count === 1 ? '' : 's'}` : '');
+
+            row.append(title, sub);
+            results.appendChild(row);
+        });
 
         results.classList.remove('hidden');
     });
 
-    function selectFolder(folderId, fileCode, companyName) {
-        document.getElementById('folder_id').value = folderId;
-        document.getElementById('selectedFolderInfo').textContent = `${fileCode} - ${companyName}`;
+    function selectFolder(f) {
+        document.getElementById('folder_id').value = f.folder_id;
+        document.getElementById('selectedFolderInfo').textContent = `${f.file_code || '—'} - ${f.company_name}`;
         document.getElementById('selectedFolder').classList.remove('hidden');
         document.getElementById('searchResults').classList.add('hidden');
         document.getElementById('folderSearch').value = '';
     }
+
+    function onAccessTypeChange() {
+        const digital = currentAccessType() === 'digital';
+        document.getElementById('periodLabel').textContent = digital ? 'Access Period' : 'Expected Return Period';
+        updateExpectedReturnDate();
+
+        // Drop a selection that doesn't fit the new type.
+        const selectedId = parseInt(document.getElementById('folder_id').value, 10);
+        const selected = folders.find(f => parseInt(f.folder_id, 10) === selectedId);
+        if (selected && folderEligibility(selected)) {
+            clearFolderSelection();
+        }
+    }
+
+    document.querySelectorAll('input[name="access_type"]').forEach(r => r.addEventListener('change', onAccessTypeChange));
+
+    const preselect = <?= json_encode($preselect ?? null) ?>;
+    if (preselect && !folderEligibility(preselect)) {
+        selectFolder(preselect);
+    }
+    onAccessTypeChange();
 
     function clearFolderSelection() {
         document.getElementById('folder_id').value = '';

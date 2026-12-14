@@ -118,6 +118,7 @@ class OverdueNotificationService
         $query = $this->borrowModel
             ->where('status', 'Borrowed')
             ->where('actual_return_date', null)
+            ->where('access_type', 'physical')
             ->where('DATEDIFF(NOW(), expected_return_date) >=', (int) $days, false);
 
         // Check if this notification hasn't been sent yet

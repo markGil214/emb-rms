@@ -213,7 +213,13 @@ $routes->group('', ['filter' => 'auth'], function($routes) {
 
     $routes->post('/borrows',                 'BorrowRequestController::store',     ['as' => 'borrows.store', 'filter' => 'permission:request_borrow']);
 
+    $routes->get('/borrows/(:num)/files/(:num)',        'BorrowRequestController::viewFile/$1/$2',   ['as' => 'borrows.file.view', 'filter' => 'permission:view_borrow']);
+    $routes->get('/borrows/(:num)/files/(:num)/stream', 'BorrowRequestController::streamFile/$1/$2', ['as' => 'borrows.file.stream', 'filter' => 'permission:view_borrow']);
     $routes->get('/borrows/(:num)',           'BorrowRequestController::show/$1',   ['as' => 'borrows.show', 'filter' => 'permission:view_borrow,approve_borrow_requests']);
+
+    // Document catalog (browse folders to request)
+    $routes->get('/catalog',          'CatalogController::index',   ['as' => 'catalog.index', 'filter' => 'permission:request_borrow']);
+    $routes->get('/catalog/(:num)',   'CatalogController::show/$1', ['as' => 'catalog.show',  'filter' => 'permission:request_borrow']);
 
     $routes->post('/borrows/(:num)/approve',  'BorrowRequestController::approve/$1',['as' => 'borrows.approve', 'filter' => 'permission:approve_borrow_requests']);
 

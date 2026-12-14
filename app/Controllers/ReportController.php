@@ -53,6 +53,7 @@ class ReportController extends BaseController
                 ->where('status', 'Borrowed')
                 ->where('actual_return_date IS NULL')
                 ->where('expected_return_date <', date('Y-m-d H:i:s'))
+                ->where('access_type', 'physical')
                 ->orderBy('expected_return_date', 'ASC');
 
             // Apply filters
@@ -197,6 +198,7 @@ class ReportController extends BaseController
                 ->where('status', 'Borrowed')
                 ->where('actual_return_date IS NULL')
                 ->where('expected_return_date <', date('Y-m-d H:i:s'))
+                ->where('access_type', 'physical')
                 ->orderBy('expected_return_date', 'ASC');
 
             // Apply filters

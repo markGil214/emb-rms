@@ -27,7 +27,7 @@ class BorrowService
     protected $validator;
     protected $repository;
 
-    public function __construct(BorrowValidator $validator = null, BorrowRepository $repository = null)
+    public function __construct(?BorrowValidator $validator = null, ?BorrowRepository $repository = null)
     {
         $this->validator = $validator ?? new BorrowValidator();
         $this->repository = $repository ?? new BorrowRepository();

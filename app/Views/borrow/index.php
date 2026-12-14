@@ -58,14 +58,16 @@
                             <?php foreach ($borrows as $index => $borrow): ?>
                                 <tr class="<?= $index % 2 === 0 ? 'bg-white' : 'bg-gray-100' ?> hover:bg-gray-200 transition-colors duration-150">
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><?= $borrow['transaction_id'] ?></td>
+                                    <?php $isDigital = ($borrow['access_type'] ?? 'physical') === 'digital'; ?>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                         <?php if (isset($folderMap[$borrow['folder_id']])): ?>
                                             <strong><?= esc($folderMap[$borrow['folder_id']]['file_code']) ?></strong> - <?= esc($folderMap[$borrow['folder_id']]['company_name']) ?>
                                         <?php else: ?>
                                             <?= esc($borrow['folder_id']) ?>
                                         <?php endif; ?>
+                                        <span class="ml-2 px-2 inline-flex text-xs leading-5 font-semibold rounded-full <?= $isDigital ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800' ?>"><?= $isDigital ? 'Digital' : 'Physical' ?></span>
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><?= $borrow['borrower_name'] ?? 'N/A' ?></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><?= esc($borrow['borrower_name'] ?? 'N/A') ?></td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><?= date('M d, Y', strtotime($borrow['borrowed_at'])) ?></td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><?= date('M d, Y', strtotime($borrow['expected_return_date'])) ?></td>
                                     <td class="px-6 py-4 whitespace-nowrap">
@@ -73,8 +75,8 @@
                                             <?= $borrow['status'] === 'Pending' ? 'bg-yellow-100 text-yellow-800' : 
                                                ($borrow['status'] === 'Borrowed' || $borrow['status'] === 'Active' ? 'bg-green-100 text-green-800' :
                                                ($borrow['status'] === 'Returned' ? 'bg-blue-100 text-blue-800' : 
-                                               ($borrow['status'] === 'Declined' ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-800'))) ?>\">
-                                            <?= $borrow['status'] ?>
+                                               ($borrow['status'] === 'Declined' ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-800'))) ?>">
+                                            <?= esc($borrow['status']) ?>
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
@@ -99,13 +101,13 @@
                                                     'action' => "/borrows/{$borrow['transaction_id']}/decline",
                                                     'confirm' => 'Decline this borrow request?'
                                                 ]) ?>
-                                            <?php elseif (($borrow['status'] === 'Borrowed' || $borrow['status'] === 'Overdue') && can('approve_borrow_requests')): ?>
+                                            <?php elseif (in_array($borrow['status'], ['Borrowed', 'Overdue', 'Expired'], true) && can('approve_borrow_requests')): ?>
                                                 <?= view('components/button', [
-                                                    'label' => 'Return',
+                                                    'label' => $isDigital ? 'End access' : 'Return',
                                                     'type' => 'submit',
                                                     'style' => 'danger',
                                                     'action' => "/borrows/{$borrow['transaction_id']}/return",
-                                                    'confirm' => 'Return this folder now?'
+                                                    'confirm' => $isDigital ? 'End this digital access now?' : 'Return this folder now?'
                                                 ]) ?>
                                                 <?php if ($borrow['status'] === 'Overdue'): ?>
                                                     <?= view('components/button', [
