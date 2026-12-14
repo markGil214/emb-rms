@@ -41,7 +41,7 @@
                             <?php foreach ($pending as $borrow): ?>
                                 <tr class="bg-gray-50 hover:bg-yellow-100">
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><?= $borrow['transaction_id'] ?></td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><?= esc($borrow['folder_id']) ?> <span class="ml-2 px-2 inline-flex text-xs leading-5 font-semibold rounded-full <?= ($borrow['access_type'] ?? 'physical') === 'digital' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800' ?>"><?= ($borrow['access_type'] ?? 'physical') === 'digital' ? 'Digital' : 'Physical' ?></span></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><?= esc($borrow['folder_id']) ?></td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><?= esc($borrow['borrower_name'] ?? 'N/A') ?></td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><?= date('M d, Y', strtotime($borrow['created_at'])) ?></td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><?= date('M d, Y', strtotime($borrow['expected_return_date'])) ?></td>

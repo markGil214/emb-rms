@@ -213,13 +213,20 @@ $routes->group('', ['filter' => 'auth'], function($routes) {
 
     $routes->post('/borrows',                 'BorrowRequestController::store',     ['as' => 'borrows.store', 'filter' => 'permission:request_borrow']);
 
-    $routes->get('/borrows/(:num)/files/(:num)',        'BorrowRequestController::viewFile/$1/$2',   ['as' => 'borrows.file.view', 'filter' => 'permission:view_borrow']);
-    $routes->get('/borrows/(:num)/files/(:num)/stream', 'BorrowRequestController::streamFile/$1/$2', ['as' => 'borrows.file.stream', 'filter' => 'permission:view_borrow']);
     $routes->get('/borrows/(:num)',           'BorrowRequestController::show/$1',   ['as' => 'borrows.show', 'filter' => 'permission:view_borrow,approve_borrow_requests']);
 
     // Document catalog (browse folders to request)
     $routes->get('/catalog',          'CatalogController::index',   ['as' => 'catalog.index', 'filter' => 'permission:request_borrow']);
     $routes->get('/catalog/(:num)',   'CatalogController::show/$1', ['as' => 'catalog.show',  'filter' => 'permission:request_borrow']);
+
+    // Digital copies: one-time requests for downloadable copies of scanned files
+    $routes->get('/copies',                         'CopyRequestController::index',          ['as' => 'copies.index',    'filter' => 'permission:request_borrow,approve_borrow_requests']);
+    $routes->get('/copies/new',                     'CopyRequestController::create',         ['as' => 'copies.create',   'filter' => 'permission:request_borrow']);
+    $routes->post('/copies',                        'CopyRequestController::store',          ['as' => 'copies.store',    'filter' => 'permission:request_borrow']);
+    $routes->get('/copies/(:num)',                  'CopyRequestController::show/$1',        ['as' => 'copies.show',     'filter' => 'permission:request_borrow,approve_borrow_requests']);
+    $routes->post('/copies/(:num)/approve',         'CopyRequestController::approve/$1',     ['as' => 'copies.approve',  'filter' => 'permission:approve_borrow_requests']);
+    $routes->post('/copies/(:num)/decline',         'CopyRequestController::decline/$1',     ['as' => 'copies.decline',  'filter' => 'permission:approve_borrow_requests']);
+    $routes->get('/copies/(:num)/files/(:num)',     'CopyRequestController::download/$1/$2', ['as' => 'copies.download', 'filter' => 'permission:request_borrow']);
 
     $routes->post('/borrows/(:num)/approve',  'BorrowRequestController::approve/$1',['as' => 'borrows.approve', 'filter' => 'permission:approve_borrow_requests']);
 
