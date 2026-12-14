@@ -363,10 +363,16 @@
             <h1 class="text-3xl font-black text-gray-900 tracking-tight">User Management</h1>
             <p class="text-base text-gray-500 mt-1">Manage system access, monitor account status, and control security blocks.</p>
         </div>
+        <div class="flex flex-wrap gap-3">
+        <a href="<?= url_to('users.import') ?>" class="inline-flex items-center px-6 py-3 bg-white hover:bg-gray-50 text-gray-700 text-sm font-bold rounded-xl border border-gray-300 transition-all">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+            Import from HRIS
+        </a>
         <a href="<?= url_to('users.create') ?>" class="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-blue-100 transition-all transform hover:-translate-y-0.5">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
             Add New User
         </a>
+        </div>
     </div>
 
     <!-- Filters Section -->

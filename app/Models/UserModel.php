@@ -31,7 +31,7 @@ class UserModel extends Model
 		'last_name' => 'permit_empty|max_length[100]',
 		'password' => 'permit_empty|min_length[8]|max_length[255]',
 		'email'    => 'required|valid_email|is_unique[users.email]',
-		'role'     => 'required|in_list[RecordsOfficer,Admin,SuperAdmin]',
+		'role'     => 'required|in_list[Employee,RecordsOfficer,Admin,SuperAdmin]',
 		'status'   => 'permit_empty|in_list[Active,Inactive,Pending]',
 	];
 	
