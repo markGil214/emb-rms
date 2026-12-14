@@ -74,16 +74,49 @@ class BorrowRequestController extends BaseController
         }
 
         $folders = $this->folderModel
+            ->select('folder_id, file_code, company_name, status')
             ->whereNotIn('status', ['Archived', 'Declined'])
             ->orderBy('status', 'ASC')
             ->orderBy('company_name', 'ASC')
             ->findAll();
 
+        // The picker needs to know which folders have files, since digital
+        // access is only possible for folders with scanned files attached.
+        $fileCounts = $this->viewableFileCounts(array_column($folders, 'folder_id'));
+        foreach ($folders as &$f) {
+            $f['file_count'] = $fileCounts[(int) $f['folder_id']] ?? 0;
+            $f['digital_ok'] = $f['file_count'] > 0 && in_array($f['status'], self::DIGITAL_FOLDER_STATUSES, true);
+        }
+        unset($f);
+
+        // Optional pre-selection, e.g. from the catalog's request buttons.
+        $accessType = $this->request->getGet('access_type') === 'digital' ? 'digital' : 'physical';
+        $preselect = null;
+        $preselectId = (int) $this->request->getGet('folder_id');
+        foreach ($folders as $f) {
+            if ((int) $f['folder_id'] === $preselectId) {
+                $preselect = $f;
+            }
+        }
+
         return view('borrow/create', [
             'title' => 'Request Borrow',
             'folders' => $folders,
             'borrower' => $this->borrowerDefaults(),
+            'accessType' => old('access_type') ?? $accessType,
+            'preselect' => $preselect,
         ]);
+    }
+
+    /**
+     * Folder statuses for which digital access can be requested: the
+     * record exists and is in use, even if the physical folder is out.
+     */
+    public const DIGITAL_FOLDER_STATUSES = ['Available', 'Borrowed', 'Pending Update'];
+
+    private function viewableFileCounts(array $folderIds): array
+    {
+        return model(\App\Models\FolderFileModel::class)->countViewableByFolders($folderIds);
     }
 
     /**
@@ -139,7 +172,10 @@ class BorrowRequestController extends BaseController
             if ($borrower['lockEmail']) {
                 $post['borrower_email'] = $borrower['email'];
             }
+            // Validation reads the combined request data (getVar), not just
+            // POST, so both must carry the overridden values.
             $this->request->setGlobal('post', $post);
+            $this->request->setGlobal('request', array_merge((array) $this->request->getGet(), $post));
         }
 
         if (!$this->validate($this->borrowModel->validationRules)) {
@@ -153,15 +189,48 @@ class BorrowRequestController extends BaseController
                 'folder_id' => 'Folder not found',
             ]);
         }
-        if ($folder['status'] !== 'Available') {
+        $accessType = $this->request->getPost('access_type') === 'digital' ? 'digital' : 'physical';
+        $userId = (int) auth_user()['user_id'];
+
+        if ($accessType === 'physical' && $folder['status'] !== 'Available') {
             return redirect()->back()->withInput()->with('errors', [
-                'folder_id' => 'This folder is not available for borrowing',
+                'folder_id' => 'This folder is not available for borrowing. You can request digital access instead if it has scanned files.',
             ]);
+        }
+
+        if ($accessType === 'digital') {
+            if (!in_array($folder['status'], self::DIGITAL_FOLDER_STATUSES, true)) {
+                return redirect()->back()->withInput()->with('errors', [
+                    'folder_id' => "Digital access isn't available for folders with status '{$folder['status']}'.",
+                ]);
+            }
+            if (($this->viewableFileCounts([$folder['folder_id']])[(int) $folder['folder_id']] ?? 0) === 0) {
+                return redirect()->back()->withInput()->with('errors', [
+                    'folder_id' => 'This folder has no scanned files, so only the physical folder can be requested.',
+                ]);
+            }
+            $active = $this->borrowModel->findActiveDigitalAccess($userId, (int) $folder['folder_id']);
+            if ($active) {
+                return redirect()->to('/borrows/' . $active['transaction_id'])
+                    ->with('success', 'You already have digital access to this folder until ' . date('M d, Y', strtotime($active['expected_return_date'])) . '.');
+            }
+        }
+
+        // One pending request per user, folder and access type.
+        $pending = $this->borrowModel->where('created_by', $userId)
+            ->where('folder_id', $folder['folder_id'])
+            ->where('access_type', $accessType)
+            ->where('status', 'Pending')
+            ->first();
+        if ($pending) {
+            return redirect()->to('/borrows/' . $pending['transaction_id'])
+                ->with('error', 'You already have a pending ' . $accessType . ' request for this folder.');
         }
 
         $notes = $this->request->getPost('notes');
         $data = [
             'folder_id' => $this->request->getPost('folder_id'),
+            'access_type' => $accessType,
             'borrower_name' => $this->request->getPost('borrower_name'),
             'borrower_email' => $this->request->getPost('borrower_email'),
             'purpose' => $notes ?: 'General request',
@@ -204,27 +273,130 @@ class BorrowRequestController extends BaseController
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
+        // Checked on the stored status, before it is replaced for display.
+        $digitalActive = $this->borrowModel->hasActiveDigitalAccess($borrow);
+
         // Calculate dynamic status
         $borrow['status'] = $this->borrowModel->calculateStatus($borrow);
 
         // IDOR Check: Permission-based access control
         // Users can view own records OR if authorized to view all
         $userId = auth_user()['user_id'];
-        if (
-            // Cast both: the DB returns strings, the session may hold an int.
-            (int) $borrow['created_by'] !== (int) $userId &&
-            !can('approve_borrow_requests')
-        ) {
+        $isOwner = (int) $borrow['created_by'] === (int) $userId;
+        if (!$isOwner && !can('approve_borrow_requests')) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
         $folder = $this->folderModel->find($borrow['folder_id']);
 
+        // Only the requester opens files through digital access; staff
+        // already reach files through Document Records.
+        $files = [];
+        if (BorrowTransactionModel::isDigital($borrow)) {
+            $files = model(\App\Models\FolderFileModel::class)->getViewableByFolder((int) $borrow['folder_id']);
+        }
+
         return view('borrow/show', [
             'title' => 'Borrow Details',
             'borrow' => $borrow,
             'folder' => $folder,
+            'files' => $files,
+            'canOpenFiles' => $digitalActive && $isOwner,
         ]);
+    }
+
+    /**
+     * Watermarked, view-only page for one file under active digital access.
+     */
+    public function viewFile(int $transactionId, int $fileId)
+    {
+        [$borrow, $file] = $this->authorizeDigitalFile($transactionId, $fileId);
+
+        if (!is_file(WRITEPATH . $file['file_path'])) {
+            log_message('error', 'Digital access: file missing on disk: ' . WRITEPATH . $file['file_path']);
+            return redirect()->to('/borrows/' . $transactionId)
+                ->with('error', "\"{$file['file_name']}\" is missing from storage. Please let the records office know.");
+        }
+
+        $ext = strtolower(pathinfo($file['file_name'], PATHINFO_EXTENSION));
+        $kind = $ext === 'pdf' ? 'pdf' : (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true) ? 'image' : 'other');
+
+        model('AuditlogModel')->log(
+            'digital_file_viewed',
+            'folder_file',
+            (int) $file['file_id'],
+            null,
+            ['transaction_id' => (int) $borrow['transaction_id'], 'folder_id' => (int) $borrow['folder_id'], 'file_name' => $file['file_name']]
+        );
+
+        $user = auth_user();
+        $viewer = trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? '')) ?: ($user['username'] ?? '');
+
+        return view('borrow/viewer', [
+            'title' => $file['file_name'],
+            'borrow' => $borrow,
+            'file' => $file,
+            'folder' => $this->folderModel->find($borrow['folder_id']),
+            'kind' => $kind,
+            'streamUrl' => site_url("borrows/{$transactionId}/files/{$fileId}/stream"),
+            'watermark' => $viewer . ' · ' . date('M d, Y H:i') . ' · Request #' . $borrow['transaction_id'],
+        ]);
+    }
+
+    /**
+     * Raw bytes for the viewer. Same checks as the viewer page.
+     */
+    public function streamFile(int $transactionId, int $fileId)
+    {
+        [, $file] = $this->authorizeDigitalFile($transactionId, $fileId);
+
+        $fullPath = WRITEPATH . $file['file_path'];
+        if (!is_file($fullPath) || !is_readable($fullPath)) {
+            log_message('error', 'Digital access: file missing on disk: ' . $fullPath);
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        $ext = strtolower(pathinfo($file['file_name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        return $this->response
+            ->setHeader('Content-Type', mime_content_type($fullPath) ?: 'application/octet-stream')
+            // inline + no filename hint: meant for the viewer, not for saving.
+            ->setHeader('Content-Disposition', 'inline')
+            ->setHeader('Content-Length', (string) filesize($fullPath))
+            ->setHeader('Cache-Control', 'private, no-store, max-age=0')
+            ->setHeader('Pragma', 'no-cache')
+            ->setHeader('X-Content-Type-Options', 'nosniff')
+            ->setBody(file_get_contents($fullPath));
+    }
+
+    /**
+     * The transaction must be the current user's own, digital, approved,
+     * not ended or expired, and the file must belong to its folder and
+     * not be disposed. Anything else is a 404, so nothing leaks.
+     *
+     * @return array{0: array, 1: array}
+     */
+    private function authorizeDigitalFile(int $transactionId, int $fileId): array
+    {
+        $borrow = $this->borrowModel->find($transactionId);
+        if (
+            !$borrow
+            || (int) $borrow['created_by'] !== (int) auth_user()['user_id']
+            || !$this->borrowModel->hasActiveDigitalAccess($borrow)
+        ) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        foreach (model(\App\Models\FolderFileModel::class)->getViewableByFolder((int) $borrow['folder_id']) as $file) {
+            if ((int) $file['file_id'] === $fileId) {
+                return [$borrow, $file];
+            }
+        }
+
+        throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
     }
 
     /**
@@ -275,9 +447,11 @@ class BorrowRequestController extends BaseController
 
         try {
             // ✅ Service handles: security checks, validation, atomicity, logging, error handling
-            $borrowService->return($transactionId, $userId, $userRole);
+            $returned = $borrowService->return($transactionId, $userId, $userRole);
 
-            return redirect()->back()->with('success', 'Document returned successfully');
+            return redirect()->back()->with('success', BorrowTransactionModel::isDigital($returned ?? [])
+                ? 'Digital access ended'
+                : 'Document returned successfully');
 
         } catch (\DomainException $e) {
             // ✅ Business rule violated or IDOR attempt (already logged by service)
@@ -406,6 +580,7 @@ class BorrowRequestController extends BaseController
     {
         // Get all currently borrowed items (status = Borrowed, not yet returned)
         $query = $this->borrowModel->where('actual_return_date IS NULL')
+                                   ->where('access_type', 'physical')
                                    ->where('status', 'Borrowed');
 
         // Requesters (e.g. employees) only see their own borrowed items.

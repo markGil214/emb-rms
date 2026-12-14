@@ -393,6 +393,7 @@ class DashboardController extends BaseController
                 ->join('folders f', 'f.folder_id = bt.folder_id', 'left')
                 ->where('bt.actual_return_date IS NULL')
                 ->where('bt.expected_return_date <', date('Y-m-d H:i:s'))
+                ->where('bt.access_type', 'physical')
                 ->whereNotIn('bt.status', ['Returned', 'Declined', 'Cancelled']);
         };
 

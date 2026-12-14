@@ -53,6 +53,19 @@ class BorrowRepository
         $db = \Config\Database::connect();
         $folderId = $borrow['folder_id'];
 
+        // Digital access never takes the physical folder off the shelf.
+        if (BorrowTransactionModel::isDigital($borrow)) {
+            $this->borrowModel->update($transactionId, [
+                'status' => 'Borrowed',
+                'approved_at' => $now,
+                'approved_by' => $adminId,
+                'borrowed_at' => $now,
+                'released_by' => $adminId,
+            ]);
+
+            return true;
+        }
+
         // ✅ START TRANSACTION
         $db->transStart();
 
@@ -120,6 +133,18 @@ class BorrowRepository
 
         $db = \Config\Database::connect();
         $folderId = $borrow['folder_id'];
+
+        // Ending digital access only closes the transaction; the physical
+        // folder was never released, so its status is left alone.
+        if (BorrowTransactionModel::isDigital($borrow)) {
+            $this->borrowModel->update($transactionId, [
+                'status' => 'Returned',
+                'actual_return_date' => $now,
+                'received_by' => $userId,
+            ]);
+
+            return true;
+        }
 
         // ✅ START TRANSACTION
         $db->transStart();

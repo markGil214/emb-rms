@@ -96,6 +96,48 @@ SQL;
     }
 
     /**
+     * Files of a folder that still exist for borrowers: excludes files
+     * whose disposal has been approved.
+     */
+    public function getViewableByFolder(int $folderId): array
+    {
+        return array_values(array_filter(
+            $this->getByFolder($folderId),
+            static fn ($f) => ($f['disposal_status'] ?? null) !== 'Approved'
+        ));
+    }
+
+    /**
+     * Number of viewable files per folder (disposed files excluded).
+     *
+     * @param int[] $folderIds
+     * @return array<int, int> folder_id => count
+     */
+    public function countViewableByFolders(array $folderIds): array
+    {
+        $folderIds = array_values(array_unique(array_map('intval', $folderIds)));
+        if (empty($folderIds)) {
+            return [];
+        }
+
+        $builder = $this->db->table('folder_files ff')
+            ->select('ff.folder_id, COUNT(*) AS n')
+            ->whereIn('ff.folder_id', $folderIds)
+            ->groupBy('ff.folder_id');
+
+        if ($this->db->tableExists('file_disposal_requests')) {
+            $builder->where("NOT EXISTS (SELECT 1 FROM file_disposal_requests fdr WHERE fdr.file_id = ff.file_id AND fdr.status = 'Approved')", null, false);
+        }
+
+        $counts = [];
+        foreach ($builder->get()->getResultArray() as $row) {
+            $counts[(int) $row['folder_id']] = (int) $row['n'];
+        }
+
+        return $counts;
+    }
+
+    /**
      * Get file with uploader information
      */
     public function withUploader(int $fileId)
