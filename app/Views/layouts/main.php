@@ -2,6 +2,7 @@
 $headerNotifications = [];
 $pendingBorrowCount = 0;
 $borrowOnlyCount = 0;
+$pendingCopyCount = 0;
 $relocationOnlyCount = 0;
 $pendingArchiveCount = 0;
 $pendingDisposalCount = 0;
@@ -61,6 +62,22 @@ try {
                 'time' => 'Pending approval',
                 'read' => false,
                 'link' => base_url('borrows/pending'),
+                'linkText' => 'View',
+            ];
+        }
+    }
+
+    if (can('approve_borrow_requests') && $db->tableExists('copy_requests')) {
+        $pendingCopyCount = $db->table('copy_requests')->where('status', 'Pending')->countAllResults();
+
+        if ($pendingCopyCount > 0) {
+            $headerNotifications[] = [
+                'id' => 8,
+                'type' => 'warning',
+                'message' => $pendingCopyCount . ' digital copy request(s) need approval.',
+                'time' => 'Pending approval',
+                'read' => false,
+                'link' => base_url('copies?status=Pending'),
                 'linkText' => 'View',
             ];
         }
@@ -893,6 +910,23 @@ $headerNotificationsJson = json_encode($headerNotifications, JSON_HEX_TAG | JSON
                 </a>
                 <?php endif; ?>
             </li>
+
+            <?php if (can('request_borrow') || can('approve_borrow_requests')): ?>
+            <li>
+                <a href="<?= url_to('copies.index') ?>" class="flex items-center p-3 rounded hover:bg-green-900 transition-colors group"
+                :class="window.location.pathname.indexOf('<?= parse_url(url_to('copies.index'), PHP_URL_PATH) ?>') === 0 ? 'bg-green-900' : ''">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M6 20h12a2 2 0 002-2V8.414a1 1 0 00-.293-.707l-4.414-4.414A1 1 0 0014.586 3H6a2 2 0 00-2 2v13a2 2 0 002 2z"></path>
+                    </svg>
+                    <span x-show="sidebarOpen" x-transition class="ml-3">Digital Copies</span>
+                    <?php if ($pendingCopyCount > 0): ?>
+                        <span x-show="sidebarOpen" class="ml-auto bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-sm">
+                            <?= $pendingCopyCount ?>
+                        </span>
+                    <?php endif; ?>
+                </a>
+            </li>
+            <?php endif; ?>
 
             <li>
                 <?php if (can('initiate_relocation') || can('approve_relocation')): ?>

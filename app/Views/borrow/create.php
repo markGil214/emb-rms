@@ -43,21 +43,9 @@
                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm <?= $borrower['lockEmail'] ? 'bg-gray-100 text-gray-600 cursor-not-allowed' : '' ?>">
                 </div>
 
-                <fieldset>
-                    <legend class="block text-sm font-medium text-gray-700">What do you need?</legend>
-                    <div class="mt-2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
-                        <label style="display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #d1d5db;border-radius:8px;cursor:pointer;">
-                            <input type="radio" name="access_type" value="physical" <?= ($accessType ?? 'physical') === 'physical' ? 'checked' : '' ?> style="margin-top:3px;">
-                            <span><span class="text-sm font-medium text-gray-900">Physical folder</span><br>
-                            <span class="text-xs text-gray-500">Borrow the original folder. It must be returned.</span></span>
-                        </label>
-                        <label style="display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #d1d5db;border-radius:8px;cursor:pointer;">
-                            <input type="radio" name="access_type" value="digital" <?= ($accessType ?? '') === 'digital' ? 'checked' : '' ?> style="margin-top:3px;">
-                            <span><span class="text-sm font-medium text-gray-900">Digital access</span><br>
-                            <span class="text-xs text-gray-500">View the scanned files online until the end date.</span></span>
-                        </label>
-                    </div>
-                </fieldset>
+                <?php if (can('request_borrow')): ?>
+                    <p class="text-sm text-gray-600">Only need the scanned files? <a href="<?= url_to('catalog.index') ?>" class="text-blue-600 hover:underline">Request a digital copy from the catalog</a> instead. There's nothing to return.</p>
+                <?php endif; ?>
 
                 <div>
                     <label for="folderSearch" class="block text-sm font-medium text-gray-700">Select Folder</label>
@@ -84,7 +72,7 @@
                 </div>
 
                 <div>
-                    <label for="expected_return_days" id="periodLabel" class="block text-sm font-medium text-gray-700">Expected Return Period</label>
+                    <label for="expected_return_days" class="block text-sm font-medium text-gray-700">Expected Return Period</label>
                     <select id="expected_return_days" required
                             class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
                         <option value="7">7 days</option>
@@ -136,19 +124,11 @@
         const target = new Date();
         target.setDate(target.getDate() + selectedDays);
         hiddenDateInput.value = formatDateYmd(target);
-        preview.textContent = (currentAccessType() === 'digital' ? 'Access ends: ' : 'Return date: ') + target.toLocaleDateString();
+        preview.textContent = 'Return date: ' + target.toLocaleDateString();
     }
 
-    function currentAccessType() {
-        const checked = document.querySelector('input[name="access_type"]:checked');
-        return checked ? checked.value : 'physical';
-    }
-
-    // Physical needs the folder on the shelf; digital needs scanned files.
+    // Only folders on the shelf can be borrowed; returns why not, or null.
     function folderEligibility(f) {
-        if (currentAccessType() === 'digital') {
-            return f.digital_ok ? null : (f.file_count > 0 ? 'Not available' : 'No scanned files');
-        }
         return f.status === 'Available' ? null : f.status;
     }
 
@@ -201,7 +181,7 @@
             if (blocked) {
                 row.style.background = '#f9fafb';
                 row.style.cursor = 'not-allowed';
-                row.title = 'Not available for this request type: ' + blocked;
+                row.title = 'Not available for borrowing: ' + blocked;
             } else {
                 row.addEventListener('click', () => selectFolder(f));
             }
@@ -220,7 +200,7 @@
             const sub = document.createElement('div');
             sub.className = 'text-sm' + (blocked ? '' : ' text-gray-600');
             if (blocked) sub.style.color = '#9ca3af';
-            sub.textContent = f.company_name + (f.file_count > 0 ? ` · ${f.file_count} scanned file${f.file_count === 1 ? '' : 's'}` : '');
+            sub.textContent = f.company_name;
 
             row.append(title, sub);
             results.appendChild(row);
@@ -237,26 +217,10 @@
         document.getElementById('folderSearch').value = '';
     }
 
-    function onAccessTypeChange() {
-        const digital = currentAccessType() === 'digital';
-        document.getElementById('periodLabel').textContent = digital ? 'Access Period' : 'Expected Return Period';
-        updateExpectedReturnDate();
-
-        // Drop a selection that doesn't fit the new type.
-        const selectedId = parseInt(document.getElementById('folder_id').value, 10);
-        const selected = folders.find(f => parseInt(f.folder_id, 10) === selectedId);
-        if (selected && folderEligibility(selected)) {
-            clearFolderSelection();
-        }
-    }
-
-    document.querySelectorAll('input[name="access_type"]').forEach(r => r.addEventListener('change', onAccessTypeChange));
-
     const preselect = <?= json_encode($preselect ?? null) ?>;
     if (preselect && !folderEligibility(preselect)) {
         selectFolder(preselect);
     }
-    onAccessTypeChange();
 
     function clearFolderSelection() {
         document.getElementById('folder_id').value = '';

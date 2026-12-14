@@ -36,7 +36,7 @@ class BorrowTransactionModel extends Model
      * - created_by: Who requested the borrow
      */
     protected $allowedFields    = [
-        'folder_id', 'access_type', 'borrower_name', 'borrower_email', 'purpose',
+        'folder_id', 'borrower_name', 'borrower_email', 'purpose',
         'borrowed_at', 'expected_return_date', 'actual_return_date',
         'status', 'released_by', 'received_by', 'notes', 'return_notes',
         'approved_at', 'approved_by', 'created_by',
@@ -78,7 +78,6 @@ class BorrowTransactionModel extends Model
         'borrower_name'         => 'required|string|min_length[2]|max_length[255]',
         'borrower_email'        => 'required|valid_email',
         'notes'                 => 'required|max_length[1000]',
-        'access_type'           => 'permit_empty|in_list[physical,digital]',
         // Status is NOT in creation validation—auto-set to 'Pending'
     ];
 
@@ -188,7 +187,6 @@ class BorrowTransactionModel extends Model
         $daysAgo = date('Y-m-d H:i:s', strtotime("-{$days} days"));
         
         return $this->where('status', 'Borrowed')
-                    ->where('access_type', 'physical')
                     ->where('actual_return_date IS NULL')
                     ->where('expected_return_date <', $daysAgo)
                     ->findAll();
@@ -202,7 +200,6 @@ class BorrowTransactionModel extends Model
     public function getAllOverdue()
     {
         return $this->where('status', 'Borrowed')
-                    ->where('access_type', 'physical')
                     ->where('expected_return_date <', date('Y-m-d H:i:s'))
                     ->where('actual_return_date IS NULL')
                     ->orderBy('expected_return_date', 'ASC')
@@ -218,7 +215,6 @@ class BorrowTransactionModel extends Model
     public function getOverdueByDays($days = null)
     {
         $query = $this->where('status', 'Borrowed')
-                    ->where('access_type', 'physical')
                       ->where('expected_return_date <', date('Y-m-d H:i:s'))
                       ->where('actual_return_date IS NULL');
         
@@ -262,14 +258,6 @@ class BorrowTransactionModel extends Model
             return 'Returned';
         }
 
-        // Digital access has nothing to bring back: past its end date it
-        // simply stops working, so it shows as Expired, never Overdue.
-        if (self::isDigital($borrow)) {
-            return ($borrow['status'] === 'Borrowed' && $this->isDigitalAccessExpired($borrow))
-                ? 'Expired'
-                : $borrow['status'];
-        }
-
         // Check if overdue (COMPUTED, not stored)
         if ($this->isOverdue($borrow)) {
             return 'Overdue'; // Display as Overdue, but DB still says 'Borrowed'
@@ -279,57 +267,6 @@ class BorrowTransactionModel extends Model
         return $borrow['status'];
     }
 
-    public static function isDigital(array $borrow): bool
-    {
-        return ($borrow['access_type'] ?? 'physical') === 'digital';
-    }
-
-    /**
-     * Digital access lasts through the whole of its end date.
-     */
-    public function isDigitalAccessExpired(array $borrow): bool
-    {
-        $now = new \CodeIgniter\I18n\Time('now', app_timezone());
-        $end = new \CodeIgniter\I18n\Time(date('Y-m-d 23:59:59', strtotime($borrow['expected_return_date'])), app_timezone());
-
-        return $now > $end;
-    }
-
-    /**
-     * Whether this transaction currently grants digital access: approved,
-     * not ended by staff, and not past its end date.
-     */
-    public function hasActiveDigitalAccess(array $borrow): bool
-    {
-        return self::isDigital($borrow)
-            && $borrow['status'] === 'Borrowed'
-            && empty($borrow['actual_return_date'])
-            && empty($borrow['deleted_at'])
-            && !$this->isDigitalAccessExpired($borrow);
-    }
-
-    /**
-     * The user's currently active digital-access transaction for a folder.
-     */
-    public function findActiveDigitalAccess(int $userId, int $folderId): ?array
-    {
-        $rows = $this->where('created_by', $userId)
-                     ->where('folder_id', $folderId)
-                     ->where('access_type', 'digital')
-                     ->where('status', 'Borrowed')
-                     ->where('actual_return_date IS NULL')
-                     ->orderBy('expected_return_date', 'DESC')
-                     ->findAll();
-
-        foreach ($rows as $row) {
-            if ($this->hasActiveDigitalAccess($row)) {
-                return $row;
-            }
-        }
-
-        return null;
-    }
-
     /**
      * Check if transaction is overdue (borrowed but past due date)
      *
@@ -337,8 +274,7 @@ class BorrowTransactionModel extends Model
      */
     public function isOverdue($borrow): bool
     {
-        // Only physical folders can be overdue.
-        if ($borrow['status'] !== 'Borrowed' || $borrow['actual_return_date'] || self::isDigital($borrow)) {
+        if ($borrow['status'] !== 'Borrowed' || $borrow['actual_return_date']) {
             return false;
         }
         

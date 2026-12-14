@@ -6,7 +6,8 @@
 helper('number');
 $my = $my ?? [];
 $isAvailable = $folder['status'] === 'Available';
-$requestUrl = static fn (string $type) => url_to('borrows.create') . '?' . http_build_query(['folder_id' => $folder['folder_id'], 'access_type' => $type]);
+$borrowUrl = url_to('borrows.create') . '?' . http_build_query(['folder_id' => $folder['folder_id']]);
+$copyUrl = url_to('copies.create') . '?' . http_build_query(['folder_id' => $folder['folder_id']]);
 ?>
 
 <div class="cat-wrap">
@@ -45,41 +46,37 @@ $requestUrl = static fn (string $type) => url_to('borrows.create') . '?' . http_
                         </li>
                     <?php endforeach; ?>
                 </ul>
-                <p class="cat-meta" style="padding:0 20px 20px;">File contents can be viewed after digital access is approved.</p>
+                <p class="cat-meta" style="padding:0 20px 20px;">Files can be downloaded once a digital copy request is approved.</p>
             <?php endif; ?>
         </div>
 
         <div class="cat-card cat-reqbox">
-            <?php if (!empty($my['active_digital'])): ?>
-                <div class="cat-note">
-                    You have digital access until <strong><?= esc(date('M d, Y', strtotime($my['active_digital']['expected_return_date']))) ?></strong>.
-                </div>
-                <a href="<?= url_to('borrows.show', $my['active_digital']['transaction_id']) ?>" class="cat-btn cat-btn-primary">Open files</a>
-            <?php endif; ?>
-
             <div class="cat-reqopt">
-                <h3>Digital access</h3>
-                <p>View the scanned files online for a set period. The physical folder stays on the shelf.</p>
-                <?php if (!empty($my['pending_digital'])): ?>
-                    <a href="<?= url_to('borrows.show', $my['pending_digital']) ?>" class="cat-btn cat-btn-ghost cat-btn-sm">Request pending — view</a>
-                <?php elseif (!empty($my['active_digital'])): ?>
-                    <span class="cat-btn cat-btn-sm" aria-disabled="true">Access active</span>
-                <?php elseif ($canDigital): ?>
-                    <a href="<?= esc($requestUrl('digital'), 'attr') ?>" class="cat-btn cat-btn-primary cat-btn-sm">Request digital access</a>
-                <?php else: ?>
-                    <span class="cat-btn cat-btn-sm" aria-disabled="true"><?= empty($files) ? 'No scanned files' : 'Not available' ?></span>
-                <?php endif; ?>
+                <h3>Digital copy</h3>
+                <p>Ask once for copies of the scanned files. When approved, you can download them. There's nothing to return.</p>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <?php if (!empty($my['approved_copy'])): ?>
+                        <a href="<?= url_to('copies.show', $my['approved_copy']) ?>" class="cat-btn cat-btn-primary cat-btn-sm">Download your copy</a>
+                    <?php endif; ?>
+                    <?php if (!empty($my['pending_copy'])): ?>
+                        <a href="<?= url_to('copies.show', $my['pending_copy']) ?>" class="cat-btn cat-btn-ghost cat-btn-sm">Request pending — view</a>
+                    <?php elseif ($canCopy): ?>
+                        <a href="<?= esc($copyUrl, 'attr') ?>" class="cat-btn <?= empty($my['approved_copy']) ? 'cat-btn-primary' : 'cat-btn-ghost' ?> cat-btn-sm"><?= empty($my['approved_copy']) ? 'Request digital copy' : 'Request again' ?></a>
+                    <?php elseif (empty($my['approved_copy'])): ?>
+                        <span class="cat-btn cat-btn-sm" aria-disabled="true"><?= empty($files) ? 'No scanned files' : 'Not available' ?></span>
+                    <?php endif; ?>
+                </div>
             </div>
 
             <div class="cat-reqopt">
                 <h3>Physical folder</h3>
                 <p>Borrow the original folder from the records room. Return it by the due date.</p>
-                <?php if (!empty($my['pending_physical'])): ?>
-                    <a href="<?= url_to('borrows.show', $my['pending_physical']) ?>" class="cat-btn cat-btn-ghost cat-btn-sm">Request pending — view</a>
-                <?php elseif (!empty($my['borrowed_physical'])): ?>
-                    <a href="<?= url_to('borrows.show', $my['borrowed_physical']) ?>" class="cat-btn cat-btn-ghost cat-btn-sm">You have this folder</a>
+                <?php if (!empty($my['pending_borrow'])): ?>
+                    <a href="<?= url_to('borrows.show', $my['pending_borrow']) ?>" class="cat-btn cat-btn-ghost cat-btn-sm">Request pending — view</a>
+                <?php elseif (!empty($my['borrowed'])): ?>
+                    <a href="<?= url_to('borrows.show', $my['borrowed']) ?>" class="cat-btn cat-btn-ghost cat-btn-sm">You have this folder</a>
                 <?php elseif ($canPhysical): ?>
-                    <a href="<?= esc($requestUrl('physical'), 'attr') ?>" class="cat-btn cat-btn-dark cat-btn-sm">Request physical folder</a>
+                    <a href="<?= esc($borrowUrl, 'attr') ?>" class="cat-btn cat-btn-dark cat-btn-sm">Request physical folder</a>
                 <?php else: ?>
                     <span class="cat-btn cat-btn-sm" aria-disabled="true">Currently out</span>
                 <?php endif; ?>

@@ -1,12 +1,6 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<?php
-$isDigital = ($borrow['access_type'] ?? 'physical') === 'digital';
-$files = $files ?? [];
-$canOpenFiles = $canOpenFiles ?? false;
-helper('number');
-?>
 <div class="max-w-8xl mx-auto">
     <div class="bg-white rounded-lg shadow-md">
         <div class="px-6 py-4 border-b border-gray-200">
@@ -43,10 +37,6 @@ helper('number');
                                 <td class="px-6 py-4 text-sm text-gray-900"><?= esc($borrow['transaction_id']) ?></td>
                             </tr>
                             <tr>
-                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">Request Type</th>
-                                <td class="px-6 py-4 text-sm text-gray-900"><?= $isDigital ? 'Digital access' : 'Physical folder' ?></td>
-                            </tr>
-                            <tr>
                                 <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">Folder</th>
                                 <td class="px-6 py-4 text-sm text-gray-900">
                                     <strong><?= esc($folder['file_code'] ?? '') ?></strong> - <?= esc($folder['company_name'] ?? '') ?>
@@ -57,11 +47,11 @@ helper('number');
                                 <td class="px-6 py-4 text-sm text-gray-900"><?= esc($borrow['borrower_name'] ?? 'N/A') ?></td>
                             </tr>
                             <tr>
-                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-500"><?= $isDigital ? 'Access Granted' : 'Borrowed Date' ?></th>
+                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">Borrowed Date</th>
                                 <td class="px-6 py-4 text-sm text-gray-900"><?= date('M d, Y g:i A', strtotime($borrow['borrowed_at'] ?? now())) ?></td>
                             </tr>
                             <tr>
-                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-500"><?= $isDigital ? 'Access Ends' : 'Expected Return' ?></th>
+                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">Expected Return</th>
                                 <td class="px-6 py-4 text-sm text-gray-900"><?= date('M d, Y', strtotime($borrow['expected_return_date'])) ?></td>
                             </tr>
                             <tr>
@@ -81,9 +71,8 @@ helper('number');
                                         <?= $borrow['status'] === 'Pending' ? 'bg-yellow-100 text-yellow-800' : 
                                            ($borrow['status'] === 'Borrowed' ? 'bg-blue-100 text-blue-800' : 
                                            ($borrow['status'] === 'Overdue' ? 'bg-red-100 text-red-800' :
-                                           ($borrow['status'] === 'Expired' ? 'bg-gray-100 text-gray-800' :
-                                           ($borrow['status'] === 'Declined' ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800')))) ?>">
-                                        <?= esc($isDigital && $borrow['status'] === 'Borrowed' ? 'Access active' : ($isDigital && $borrow['status'] === 'Returned' ? 'Access ended' : $borrow['status'])) ?>
+                                           ($borrow['status'] === 'Declined' ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'))) ?>">
+                                        <?= esc($borrow['status']) ?>
                                     </span>
                                 </td>
                             </tr>
@@ -98,38 +87,6 @@ helper('number');
                 </div>
             </div>
 
-            <?php if ($isDigital): ?>
-                <div class="mb-6">
-                    <h2 class="text-lg font-semibold text-gray-900 mb-2">Scanned Files</h2>
-                    <?php if ($canOpenFiles): ?>
-                        <p class="text-sm text-gray-600 mb-3">View-only. Pages are watermarked with your name, and each view is logged.</p>
-                    <?php elseif ($borrow['status'] === 'Pending'): ?>
-                        <p class="text-sm text-gray-600 mb-3">You can open these files once your request is approved.</p>
-                    <?php elseif (in_array($borrow['status'], ['Expired', 'Returned'], true)): ?>
-                        <p class="text-sm text-gray-600 mb-3">This access has ended. Request digital access again from the catalog if you still need the files.</p>
-                    <?php endif; ?>
-                    <?php if (empty($files)): ?>
-                        <p class="text-sm text-gray-500">This folder has no scanned files.</p>
-                    <?php else: ?>
-                        <ul class="border border-gray-200 rounded-lg divide-y divide-gray-200">
-                            <?php foreach ($files as $file): ?>
-                                <li class="flex items-center justify-between gap-4 px-4 py-3">
-                                    <div style="min-width:0;">
-                                        <p class="text-sm font-medium text-gray-900" style="overflow-wrap:anywhere;"><?= esc($file['file_name']) ?></p>
-                                        <p class="text-xs text-gray-500"><?= esc(number_to_size((int) $file['file_size'])) ?></p>
-                                    </div>
-                                    <?php if ($canOpenFiles): ?>
-                                        <a href="<?= url_to('borrows.file.view', $borrow['transaction_id'], $file['file_id']) ?>"
-                                           class="inline-flex items-center py-1.5 px-3 rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">Open</a>
-                                    <?php endif; ?>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                    <?php endif; ?>
-                </div>
-            <?php endif; ?>
-
-            <?php if (!$isDigital): ?>
             <!-- Signature Section -->
             <div class="mb-6 p-4 bg-gray-50 rounded-lg">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -143,7 +100,6 @@ helper('number');
                     </div>
                 </div>
             </div>
-            <?php endif; ?>
 
             <!-- Action Buttons -->
             <div class="flex flex-wrap gap-4">
@@ -162,18 +118,17 @@ helper('number');
                             Decline Request
                         </button>
                     </form>
-                <?php elseif (in_array($borrow['status'], ['Borrowed', 'Overdue', 'Expired'], true) && can('approve_borrow_requests')): ?>
-                    <form method="POST" action="<?= base_url('borrows/' . $borrow['transaction_id'] . '/return') ?>" class="inline"
-                          <?= $isDigital ? 'data-confirm-message="End this digital access now?"' : '' ?>>
+                <?php elseif (in_array($borrow['status'], ['Borrowed', 'Overdue'], true) && can('approve_borrow_requests')): ?>
+                    <form method="POST" action="<?= base_url('borrows/' . $borrow['transaction_id'] . '/return') ?>" class="inline">
                         <?= csrf_field() ?>
                         <button type="submit"
                                 class="inline-flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                            <?= $isDigital ? ($borrow['status'] === 'Expired' ? 'Close Expired Access' : 'End Access') : 'Process Return' ?>
+                            Process Return
                         </button>
                     </form>
                 <?php elseif ($borrow['status'] === 'Returned'): ?>
                     <div class="inline-flex items-center px-4 py-2 border border-green-300 rounded-md shadow-sm text-sm font-medium text-green-700 bg-green-50">
-                        <?= $isDigital ? '✓ Access Ended' : '✓ Item Returned' ?>
+                        ✓ Item Returned
                     </div>
                 <?php elseif ($borrow['status'] === 'Declined'): ?>
                     <div class="inline-flex items-center px-4 py-2 border border-red-300 rounded-md shadow-sm text-sm font-medium text-red-700 bg-red-50">

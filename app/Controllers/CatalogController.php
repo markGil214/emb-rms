@@ -3,14 +3,15 @@
 namespace App\Controllers;
 
 use App\Models\BorrowTransactionModel;
+use App\Models\CopyRequestModel;
 use App\Models\FolderFileModel;
 use App\Models\FolderModel;
 
 /**
  * Document catalog: lets requesters (e.g. employees) find a folder and
- * request it. Shows what a record is, never its contents or shelf
- * location; file contents are only reachable through approved digital
- * access.
+ * either borrow the physical folder or request a digital copy of its
+ * scanned files. Shows what a record is, never its contents or shelf
+ * location; files are only downloadable through an approved copy request.
  */
 class CatalogController extends BaseController
 {
@@ -97,7 +98,7 @@ class CatalogController extends BaseController
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
-        // Names and sizes only; contents need approved digital access.
+        // Names and sizes only; contents need an approved copy request.
         $files = array_map(static fn ($f) => [
             'file_id'   => (int) $f['file_id'],
             'file_name' => $f['file_name'],
@@ -113,16 +114,16 @@ class CatalogController extends BaseController
             'files'          => $files,
             'my'             => $my,
             'canPhysical'    => $folder['status'] === 'Available',
-            'canDigital'     => !empty($files) && in_array($folder['status'], BorrowRequestController::DIGITAL_FOLDER_STATUSES, true),
+            'canCopy'        => !empty($files) && in_array($folder['status'], CopyRequestModel::FOLDER_STATUSES, true),
         ]);
     }
 
     /**
-     * The current user's open requests and active access per folder, so
-     * the catalog can say "Pending" or "Open files" instead of "Request".
+     * The current user's open borrow and copy requests per folder, so the
+     * catalog can say "Pending" or "Download" instead of "Request".
      *
      * @param int[] $folderIds
-     * @return array<int, array{pending_physical?: int, pending_digital?: int, active_digital?: array}>
+     * @return array<int, array{pending_borrow?: int, borrowed?: int, pending_copy?: int, approved_copy?: int}>
      */
     private function myRequestStates(array $folderIds): array
     {
@@ -130,25 +131,26 @@ class CatalogController extends BaseController
             return [];
         }
 
-        $borrowModel = model(BorrowTransactionModel::class);
-        $rows = $borrowModel
-            ->where('created_by', (int) auth_user()['user_id'])
+        $userId = (int) auth_user()['user_id'];
+        $state = [];
+
+        $borrows = model(BorrowTransactionModel::class)
+            ->where('created_by', $userId)
             ->whereIn('folder_id', $folderIds)
             ->whereIn('status', ['Pending', 'Borrowed'])
             ->where('actual_return_date IS NULL')
             ->findAll();
+        foreach ($borrows as $b) {
+            $key = $b['status'] === 'Pending' ? 'pending_borrow' : 'borrowed';
+            $state[(int) $b['folder_id']][$key] = (int) $b['transaction_id'];
+        }
 
-        $state = [];
-        foreach ($rows as $r) {
-            $id = (int) $r['folder_id'];
-            $type = BorrowTransactionModel::isDigital($r) ? 'digital' : 'physical';
-
-            if ($r['status'] === 'Pending') {
-                $state[$id]["pending_{$type}"] = (int) $r['transaction_id'];
-            } elseif ($type === 'digital' && $borrowModel->hasActiveDigitalAccess($r)) {
-                $state[$id]['active_digital'] = $r;
-            } elseif ($type === 'physical') {
-                $state[$id]['borrowed_physical'] = (int) $r['transaction_id'];
+        foreach (model(CopyRequestModel::class)->userStatesByFolder($userId, $folderIds) as $folderId => $copy) {
+            if (isset($copy['pending'])) {
+                $state[$folderId]['pending_copy'] = $copy['pending'];
+            }
+            if (isset($copy['approved'])) {
+                $state[$folderId]['approved_copy'] = $copy['approved'];
             }
         }
 
