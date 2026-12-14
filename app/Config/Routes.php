@@ -159,6 +159,8 @@ $routes->group('', ['filter' => 'auth'], function($routes) {
 
     $routes->get('/users',                        'Admin\UserController::index',         ['as' => 'users.index', 'filter' => 'permission:manage_users']);
     $routes->get('/users/create',                 'Admin\UserController::create',        ['as' => 'users.create', 'filter' => 'permission:manage_users']);
+    $routes->get('/users/import',                 'Admin\UserImportController::index',  ['as' => 'users.import', 'filter' => 'permission:manage_users']);
+    $routes->post('/users/import',                'Admin\UserImportController::store',  ['as' => 'users.import.store', 'filter' => 'permission:manage_users']);
     $routes->post('/users',                       'Admin\UserController::store',         ['as' => 'users.store', 'filter' => 'permission:manage_users']);
     $routes->get('/users/(:num)/status-confirm',  'Admin\UserController::confirmStatus/$1',['as' => 'users.status-confirm', 'filter' => 'permission:manage_users']);
     $routes->get('/users/(:num)',                 'Admin\UserController::show/$1',        ['as' => 'users.show', 'filter' => 'permission:manage_users']);

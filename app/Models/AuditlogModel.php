@@ -18,7 +18,9 @@ class AuditLogModel extends Model
     protected $useTimestamps = true;
     protected $dateFormat = 'datetime';
     protected $createdField = 'created_at';
-    protected $updatedField = null;  // audit_logs doesn't have updated_at column
+    // audit_logs has no updated_at column. CodeIgniter disables the field
+    // with '' (null triggers a deprecation that PHP 8.5 turns into an error).
+    protected $updatedField = '';
 
     /**
      * Record an audit entry.

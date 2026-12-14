@@ -58,6 +58,12 @@
 # database.default.password = root
 # database.default.DBDriver = MySQLi
 
+# database.hris.hostname = localhost
+# database.hris.database = carhris
+# database.hris.username = root
+# database.hris.password =
+# database.hris.DBDriver = MySQLi
+
 # database.tests.hostname = localhost
 # database.tests.database = ci4
 # database.tests.username = root
