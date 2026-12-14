@@ -32,7 +32,7 @@
             </div>
         <?php endif; ?>
 
-        <form action="<?= route_to('records.store') ?>" method="POST" class="p-4 space-y-4 sm:p-6" id="folderForm" onsubmit="validateForm(event)" data-confirm-message="Submit this document record request?">
+        <form action="<?= url_to('records.store') ?>" method="POST" class="p-4 space-y-4 sm:p-6" id="folderForm" onsubmit="validateForm(event)" data-confirm-message="Submit this document record request?">
 
             <?= csrf_field() ?>
 
@@ -533,7 +533,7 @@
 
             <div class="border-t pt-4 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
 
-                     <a href="<?= route_to('records') ?>" 
+                     <a href="<?= url_to('records') ?>"
 
                          class="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 text-center w-full sm:w-auto">
 
@@ -672,7 +672,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (activeController) activeController.abort();
                 activeController = new AbortController();
 
-                fetch('<?= route_to('api.phaddress.search') ?>?q=' + encodeURIComponent(query), {
+                fetch('<?= url_to('api.phaddress.search') ?>?q=' + encodeURIComponent(query), {
                         signal: activeController.signal,
                         headers: {
                             'X-Requested-With': 'XMLHttpRequest'

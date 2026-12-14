@@ -31,7 +31,7 @@
             </div>
 
             <?php if (can('initiate_relocation')): ?>
-                <a href="<?= route_to('relocations.create') ?>"
+                <a href="<?= url_to('relocations.create') ?>"
                    class="inline-flex w-auto flex-none items-center justify-center space-x-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
@@ -191,7 +191,7 @@
                                     <div class="flex items-center justify-end gap-2">
                                         <?= view('components/button', [
                                             'label' => 'View',
-                                            'url' => route_to('relocations.show', $rel['relocation_id']),
+                                            'url' => url_to('relocations.show', $rel['relocation_id']),
                                             'style' => 'info',
                                             'title' => 'View Details'
                                         ]) ?>
@@ -200,7 +200,7 @@
                                             <?php if (can('initiate_relocation')): ?>
                                                 <?= view('components/button', [
                                                     'label' => 'Edit',
-                                                    'url' => route_to('relocations.edit', $rel['relocation_id']),
+                                                    'url' => url_to('relocations.edit', $rel['relocation_id']),
                                                     'style' => 'info',
                                                     'title' => 'Edit Request'
                                                 ]) ?>
@@ -211,14 +211,14 @@
                                                     'label' => 'Approve',
                                                     'type' => 'submit',
                                                     'style' => 'primary',
-                                                    'action' => route_to('relocations.approve', $rel['relocation_id']),
+                                                    'action' => url_to('relocations.approve', $rel['relocation_id']),
                                                     'confirm' => 'Approve this relocation request?'
                                                 ]) ?>
                                                 <?= view('components/button', [
                                                     'label' => 'Decline',
                                                     'type' => 'submit',
                                                     'style' => 'danger',
-                                                    'action' => route_to('relocations.decline', $rel['relocation_id']),
+                                                    'action' => url_to('relocations.decline', $rel['relocation_id']),
                                                     'confirm' => 'Decline this relocation request?'
                                                 ]) ?>
                                             <?php endif; ?>

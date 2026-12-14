@@ -134,7 +134,7 @@
                 </div>
             <?php endif; ?>
 
-            <form method="POST" action="<?= route_to('users.update-status', $user['user_id']) ?>">
+            <form method="POST" action="<?= url_to('users.update-status', $user['user_id']) ?>">
                 <?= csrf_field() ?>
                 <input type="hidden" name="status" value="<?= esc($newStatus) ?>">
                 
@@ -145,7 +145,7 @@
 
                 <button type="submit" class="btn-verify">Verify & Update Status</button>
                 
-                <a href="<?= route_to('users.index') ?>" class="block text-center mt-6 text-xs font-bold text-gray-400 hover:text-gray-600 uppercase tracking-widest transition-colors">
+                <a href="<?= url_to('users.index') ?>" class="block text-center mt-6 text-xs font-bold text-gray-400 hover:text-gray-600 uppercase tracking-widest transition-colors">
                     Cancel and Return
                 </a>
             </form>

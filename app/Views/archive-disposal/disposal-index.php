@@ -388,7 +388,7 @@
                                         <?php if (!empty($record['view_route']) && !empty($record['view_id'])): ?>
                                             <?= view('components/button', [
                                                 'label' => 'View',
-                                                'url' => route_to($record['view_route'], (int) $record['view_id']),
+                                                'url' => url_to($record['view_route'], (int) $record['view_id']),
                                                 'style' => 'info'
                                             ]) ?>
                                         <?php endif; ?>
@@ -398,7 +398,7 @@
                                                 'label' => 'Approve',
                                                 'type' => 'submit',
                                                 'style' => 'primary',
-                                                'action' => route_to($record['approve_route'], (int) $record['approve_id']),
+                                                'action' => url_to($record['approve_route'], (int) $record['approve_id']),
                                                 'confirm' => $record['confirm_message'] ?? 'Approve this disposal request?'
                                             ]) ?>
                                         <?php endif; ?>
@@ -408,7 +408,7 @@
                                                 'label' => 'Decline',
                                                 'type' => 'submit',
                                                 'style' => 'danger',
-                                                'action' => route_to($record['decline_route'], (int) $record['decline_id']),
+                                                'action' => url_to($record['decline_route'], (int) $record['decline_id']),
                                                 'confirm' => $record['decline_confirm_message'] ?? 'Reject this disposal request?'
                                             ]) ?>
                                         <?php endif; ?>
@@ -418,7 +418,7 @@
                                                 'label' => 'Complete',
                                                 'type' => 'submit',
                                                 'style' => 'success',
-                                                'action' => route_to($record['complete_route'], (int) $record['complete_id']),
+                                                'action' => url_to($record['complete_route'], (int) $record['complete_id']),
                                                 'confirm' => $record['confirm_message'] ?? 'Mark this file as disposed?'
                                             ]) ?>
                                         <?php endif; ?>
@@ -428,7 +428,7 @@
                                                 'label' => 'Request Disposal',
                                                 'type' => 'submit',
                                                 'style' => 'warning',
-                                                'action' => route_to('file.request-disposal', (int) $record['file_id']),
+                                                'action' => url_to('file.request-disposal', (int) $record['file_id']),
                                                 'confirm' => 'Submit disposal request for this expired file?',
                                             ]) ?>
                                         <?php endif; ?>

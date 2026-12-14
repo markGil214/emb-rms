@@ -4,7 +4,7 @@
 
 <!-- Back Button -->
 <div class="mb-6 text-left">
-    <a href="<?= route_to('disposal.index') ?>" 
+    <a href="<?= url_to('disposal.index') ?>"
        class="inline-flex items-center px-3 py-2 rounded hover:bg-gray-200 transition-colors group">
         <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
@@ -101,7 +101,7 @@
                                     <?php if (!empty($disposal['view_route']) && (!empty($disposal['view_id']) || !empty($disposal['route_id']))): ?>
                                         <?= view('components/button', [
                                             'label' => 'View',
-                                            'url' => route_to($disposal['view_route'], $disposal['view_id'] ?? $disposal['route_id']),
+                                            'url' => url_to($disposal['view_route'], $disposal['view_id'] ?? $disposal['route_id']),
                                             'style' => 'info'
                                         ]) ?>
                                     <?php endif; ?>
@@ -110,7 +110,7 @@
                                             'label' => $disposal['action_label'] ?? 'Approve',
                                             'type' => 'submit',
                                             'style' => 'primary',
-                                            'action' => route_to($disposal['approve_route'], $disposal['route_id']),
+                                            'action' => url_to($disposal['approve_route'], $disposal['route_id']),
                                             'confirm' => $disposal['confirm_message'] ?? 'Approve this request?'
                                         ]) ?>
                                     <?php elseif (!empty($disposal['complete_route']) && !empty($disposal['route_id'])): ?>
@@ -118,7 +118,7 @@
                                             'label' => $disposal['action_label'] ?? 'Complete',
                                             'type' => 'submit',
                                             'style' => 'success',
-                                            'action' => route_to($disposal['complete_route'], $disposal['route_id']),
+                                            'action' => url_to($disposal['complete_route'], $disposal['route_id']),
                                             'confirm' => $disposal['confirm_message'] ?? 'Mark as disposed?'
                                         ]) ?>
                                     <?php else: ?>
@@ -130,7 +130,7 @@
                                             'label' => 'Decline',
                                             'type' => 'submit',
                                             'style' => 'danger',
-                                            'action' => route_to($disposal['decline_route'], $disposal['route_id']),
+                                            'action' => url_to($disposal['decline_route'], $disposal['route_id']),
                                             'confirm' => $disposal['decline_confirm_message'] ?? 'Reject this request?'
                                         ]) ?>
                                     <?php endif; ?>

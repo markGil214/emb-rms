@@ -229,7 +229,7 @@
 
 <div class="max-w-8xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
 
-    <a href="<?= route_to('users.index') ?>" class="inline-flex items-center gap-1 mb-4 text-sm font-semibold text-blue-600 hover:text-blue-800">
+    <a href="<?= url_to('users.index') ?>" class="inline-flex items-center gap-1 mb-4 text-sm font-semibold text-blue-600 hover:text-blue-800">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
         </svg>

@@ -28,7 +28,7 @@
 ?>
 
 <div class="mb-6 text-left">
-    <a href="<?= route_to('disposal.index') ?>" class="inline-flex items-center px-3 py-2 rounded hover:bg-gray-200 transition-colors group">
+    <a href="<?= url_to('disposal.index') ?>" class="inline-flex items-center px-3 py-2 rounded hover:bg-gray-200 transition-colors group">
         <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
         </svg>
@@ -92,7 +92,7 @@
                 </div>
 
                 <?php if ($status === 'Approved for Disposal' && can('approve_disposal')): ?>
-                    <form id="disposalApprovalForm" action="<?= route_to('disposal.complete', $disposal['disposal_id']) ?>" method="POST" data-confirm-message="Mark this archive disposal as completed?">
+                    <form id="disposalApprovalForm" action="<?= url_to('disposal.complete', $disposal['disposal_id']) ?>" method="POST" data-confirm-message="Mark this archive disposal as completed?">
                         <?= csrf_field() ?>
                         <button type="button" id="disposalApprovalBtn" class="inline-flex items-center rounded-lg bg-gray-700 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">
                             Approve

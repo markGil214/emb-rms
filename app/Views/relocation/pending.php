@@ -48,10 +48,10 @@
                                     <div class="flex items-center justify-end gap-2">
                                         <?= view('components/button', [
                                             'label' => 'View',
-                                            'url' => route_to('relocations.show', $rel['relocation_id']),
+                                            'url' => url_to('relocations.show', $rel['relocation_id']),
                                             'style' => 'info'
                                         ]) ?>
-                                        <form action="<?= route_to('relocations.approve', $rel['relocation_id']) ?>" method="post" class="inline">
+                                        <form action="<?= url_to('relocations.approve', $rel['relocation_id']) ?>" method="post" class="inline">
                                             <?= csrf_field() ?>
                                             <?= view('components/button', [
                                                 'label' => 'Approve',

@@ -36,7 +36,7 @@
         </div>
     <?php endif; ?>
 
-    <form action="<?= route_to('categories.store') ?>" method="POST" data-confirm-message="Create this category?">
+    <form action="<?= url_to('categories.store') ?>" method="POST" data-confirm-message="Create this category?">
         <?= csrf_field() ?>
 
         <div class="mb-6">
@@ -53,7 +53,7 @@
         </div>
 
         <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between sm:space-x-3">
-            <a href="<?= route_to('categories.index') ?>" 
+            <a href="<?= url_to('categories.index') ?>"
                class="flex-1 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors duration-200 text-center w-full sm:w-auto">
                 Cancel
             </a>

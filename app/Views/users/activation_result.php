@@ -109,7 +109,7 @@
 
         <div class="result-body">
             <?php if ($success): ?>
-                <a href="<?= route_to('login') ?>" class="btn-action btn-success">Go to Login Page</a>
+                <a href="<?= url_to('login') ?>" class="btn-action btn-success">Go to Login Page</a>
             <?php else: ?>
                 <a href="javascript:history.back()" class="btn-action btn-error">Go Back and Try Again</a>
             <?php endif; ?>

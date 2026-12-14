@@ -56,7 +56,7 @@
     <div class="relative w-full max-w-md border border-gray-200 p-6 shadow-lg rounded-lg bg-white">
         <div>
             <h3 class="text-lg font-semibold text-gray-900 mb-4">Add New Shelf</h3>
-            <form method="post" action="<?= route_to('racks.store') ?>" data-confirm-message="Add this shelf to the selected rack?">
+            <form method="post" action="<?= url_to('racks.store') ?>" data-confirm-message="Add this shelf to the selected rack?">
                 <?= csrf_field() ?>
                 <div class="mb-6">
                     <label for="rack" class="block text-sm font-medium text-gray-700 mb-2">Rack</label>

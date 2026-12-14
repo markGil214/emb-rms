@@ -44,7 +44,7 @@
 
     <!-- Edit Form -->
     <div class="bg-white rounded-lg shadow-sm border border-gray-200">
-        <form method="POST" action="<?= route_to('relocations.update', $relocation['relocation_id']) ?>" id="relocationForm" class="p-6 space-y-6">
+        <form method="POST" action="<?= url_to('relocations.update', $relocation['relocation_id']) ?>" id="relocationForm" class="p-6 space-y-6">
             <?= csrf_field() ?>
             <input type="hidden" name="_method" value="POST">
             <input type="hidden" name="folder_id" value="<?= $relocation['folder_id'] ?>">
@@ -147,7 +147,7 @@
 
             <!-- Action Buttons -->
             <div class="flex items-center justify-end space-x-4 pt-6 border-t border-gray-200">
-                <a href="<?= route_to('relocations.index') ?>" 
+                <a href="<?= url_to('relocations.index') ?>"
                    class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium">
                     Cancel
                 </a>

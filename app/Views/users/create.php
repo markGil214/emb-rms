@@ -205,7 +205,7 @@
                     <h1 class="text-3xl font-black text-gray-900 tracking-tight">Add New User</h1>
                     <p class="text-sm text-gray-500 mt-1 font-medium">Create a team member. They will receive an email with an OTP to set their password.</p>
                 </div>
-                <a href="<?= route_to('users.index') ?>" class="text-xs font-bold text-gray-400 hover:text-gray-900 uppercase tracking-widest flex items-center gap-2 transition-colors">
+                <a href="<?= url_to('users.index') ?>" class="text-xs font-bold text-gray-400 hover:text-gray-900 uppercase tracking-widest flex items-center gap-2 transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                     Back to List
                 </a>
@@ -233,7 +233,7 @@
                 <span>Password and status are automatically managed. An invitation email will be sent upon creation.</span>
             </div>
 
-            <form method="POST" action="<?= route_to('users.store') ?>">
+            <form method="POST" action="<?= url_to('users.store') ?>">
                 <?= csrf_field() ?>
                 
                 <!-- Hidden fields for defaults -->
@@ -272,7 +272,7 @@
                 </div>
 
                 <div class="btn-container">
-                    <a href="<?= route_to('users.index') ?>" class="btn-base btn-secondary">Cancel</a>
+                    <a href="<?= url_to('users.index') ?>" class="btn-base btn-secondary">Cancel</a>
                     <button type="submit" class="btn-base btn-primary">Send Invitation & Create</button>
                 </div>
             </form>

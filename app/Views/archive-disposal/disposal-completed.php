@@ -4,7 +4,7 @@
 
 <!-- Back Button -->
 <div class="mb-6 text-left">
-    <a href="<?= route_to('disposal.index') ?>" 
+    <a href="<?= url_to('disposal.index') ?>"
        class="inline-flex items-center px-3 py-2 rounded hover:bg-gray-200 transition-colors group">
         <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
@@ -70,7 +70,7 @@
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm">
                                 <?php if (!empty($disposal['view_route']) && !empty($disposal['route_id'])): ?>
-                                    <a href="<?= route_to($disposal['view_route'], $disposal['route_id']) ?>"
+                                    <a href="<?= url_to($disposal['view_route'], $disposal['route_id']) ?>"
                                        class="text-blue-600 hover:text-blue-900">View Details</a>
                                 <?php else: ?>
                                     <span class="text-gray-500">No details</span>
