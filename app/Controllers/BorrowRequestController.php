@@ -82,7 +82,41 @@ class BorrowRequestController extends BaseController
         return view('borrow/create', [
             'title' => 'Request Borrow',
             'folders' => $folders,
+            'borrower' => $this->borrowerDefaults(),
         ]);
+    }
+
+    /**
+     * Borrower details pre-filled from the logged-in account.
+     *
+     * Employees can only request for themselves, so their name is locked,
+     * and so is their email when the account has a valid one (HRIS imports
+     * may not, in which case they type it in).
+     *
+     * @return array{name: string, email: string, lockName: bool, lockEmail: bool}
+     */
+    private function borrowerDefaults(): array
+    {
+        $userId = (int) auth_user()['user_id'];
+        $user = model(\App\Models\UserModel::class)
+            ->select('username, first_name, last_name, email')
+            ->find($userId) ?? [];
+
+        $name = trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? ''));
+        if ($name === '') {
+            $name = (string) ($user['username'] ?? '');
+        }
+        $email = trim((string) ($user['email'] ?? ''));
+        $validEmail = filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+
+        $isEmployee = service('permissionService')->getUserRole($userId) === 'employee';
+
+        return [
+            'name'      => $name,
+            'email'     => $validEmail ? $email : '',
+            'lockName'  => $isEmployee && $name !== '',
+            'lockEmail' => $isEmployee && $validEmail,
+        ];
     }
 
     /**
@@ -92,6 +126,20 @@ class BorrowRequestController extends BaseController
     {
         if (!can('request_borrow')) {
             return redirect()->back()->with('error', 'Permission denied');
+        }
+
+        // Employees always borrow as themselves: ignore whatever was posted
+        // for the locked borrower fields and use their own account details.
+        $borrower = $this->borrowerDefaults();
+        if ($borrower['lockName'] || $borrower['lockEmail']) {
+            $post = $this->request->getPost();
+            if ($borrower['lockName']) {
+                $post['borrower_name'] = $borrower['name'];
+            }
+            if ($borrower['lockEmail']) {
+                $post['borrower_email'] = $borrower['email'];
+            }
+            $this->request->setGlobal('post', $post);
         }
 
         if (!$this->validate($this->borrowModel->validationRules)) {

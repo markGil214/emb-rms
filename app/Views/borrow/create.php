@@ -24,18 +24,23 @@
 
                 <div>
                     <label for="borrower_name" class="block text-sm font-medium text-gray-700">Borrower Name</label>
-                    <input type="text" name="borrower_name" id="borrower_name" 
-                           value="<?= esc(old('borrower_name')) ?>"
+                    <input type="text" name="borrower_name" id="borrower_name"
+                           value="<?= esc($borrower['lockName'] ? $borrower['name'] : (old('borrower_name') ?? $borrower['name'])) ?>"
                            placeholder="Enter borrower's name" required
-                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                           <?= $borrower['lockName'] ? 'readonly aria-readonly="true"' : '' ?>
+                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm <?= $borrower['lockName'] ? 'bg-gray-100 text-gray-600 cursor-not-allowed' : '' ?>">
+                    <?php if ($borrower['lockName']): ?>
+                        <p class="mt-1 text-xs text-gray-500">Requests are made under your own account.</p>
+                    <?php endif; ?>
                 </div>
 
                 <div>
                     <label for="borrower_email" class="block text-sm font-medium text-gray-700">Borrower Email</label>
                     <input type="email" name="borrower_email" id="borrower_email" 
-                           value="<?= esc(old('borrower_email')) ?>"
+                           value="<?= esc($borrower['lockEmail'] ? $borrower['email'] : (old('borrower_email') ?? $borrower['email'])) ?>"
                            placeholder="Enter borrower's email address" required
-                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                           <?= $borrower['lockEmail'] ? 'readonly aria-readonly="true"' : '' ?>
+                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm <?= $borrower['lockEmail'] ? 'bg-gray-100 text-gray-600 cursor-not-allowed' : '' ?>">
                 </div>
 
                 <div>
