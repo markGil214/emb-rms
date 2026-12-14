@@ -5,7 +5,7 @@
  */
 ?>
 
-<?php $this->extend('layouts/app'); ?>
+<?php $this->extend('layouts/main'); ?>
 
 <?php $this->section('content'); ?>
 
